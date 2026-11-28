@@ -18,12 +18,16 @@ export type RecognitionUiState =
   | { status: 'done'; photoUri: string; results: RecognitionResult[]; note: string | null; isDemo: boolean }
   | { status: 'error'; photoUri: string | null; message: string; unavailable?: boolean };
 
+/** Action de « Ajouter » (voir useRecognitionViewModel). */
+export type RecognitionAccept = (itemId: string) => void | 'navigated';
+
 /**
  * VIEWMODEL de la reconnaissance de l'espèce par photo.
  * @param onAccept ce que fait « Ajouter » : cocher dans le brouillon (création)
  *                 ou dans les ajouts au spot (fiche). Le ViewModel n'a pas à le savoir.
+ *                 Il renvoie 'navigated' s'il a déjà changé d'écran lui-même (pas de retour en arrière).
  */
-export function useRecognitionViewModel(onAccept: (itemId: string) => void) {
+export function useRecognitionViewModel(onAccept: RecognitionAccept) {
   const router = useRouter();
   const { photoService, recognizeFromPhoto } = useDependencies();
   const [uiState, setUiState] = useState<RecognitionUiState>({ status: 'noPhoto' });
@@ -72,8 +76,7 @@ export function useRecognitionViewModel(onAccept: (itemId: string) => void) {
 
   /** « Ajouter » : la proposition est cochée dans le brouillon, puis retour à la liste. */
   const accept = (result: RecognitionResult) => {
-    onAccept(result.item.id);
-    router.back();
+    if (onAccept(result.item.id) !== 'navigated') router.back();
   };
 
   return { uiState, takePhoto, pickPhoto, accept, close: () => router.back() };

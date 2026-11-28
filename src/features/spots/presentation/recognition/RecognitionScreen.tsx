@@ -9,12 +9,12 @@ import { IconButton } from '@/shared/ui/IconButton';
 
 import { catalogName } from '../catalog/catalogName';
 import { recognitionNoteText } from './recognitionNotes';
-import { useRecognitionViewModel } from './useRecognitionViewModel';
+import { useRecognitionViewModel, type RecognitionAccept } from './useRecognitionViewModel';
 
 const percent = (confidence: number) => `${Math.round(confidence * 100)} %`;
 
 /** VUE de la reconnaissance de l'espèce par photo (écran 3b de la maquette). */
-export function RecognitionScreen({ onAccept }: { onAccept: (itemId: string) => void }) {
+export function RecognitionScreen({ onAccept }: { onAccept: RecognitionAccept }) {
   const { t, language } = useI18n();
   const { uiState, takePhoto, pickPhoto, accept, close } = useRecognitionViewModel(onAccept);
   const photoUri = uiState.status === 'noPhoto' ? null : uiState.photoUri;
