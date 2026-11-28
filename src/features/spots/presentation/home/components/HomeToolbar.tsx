@@ -10,7 +10,7 @@ interface Props {
   onCreatePress: () => void;
 }
 
-/** Barre du haut : menu à gauche, titre au centre, à droite caméra (reconnaître un poisson) et « + » (créer un spot). */
+/** Barre du haut : menu à gauche, titre au centre, à droite caméra (reconnaître un poisson) et cercle « + » (créer un spot). */
 export function HomeToolbar({ onMenuPress, onRecognizePress, onCreatePress }: Props) {
   const { t } = useI18n();
   return (
@@ -24,15 +24,8 @@ export function HomeToolbar({ onMenuPress, onRecognizePress, onCreatePress }: Pr
       </View>
       <View style={styles.actions}>
         <IconButton icon="camera-outline" accessibilityLabel={t('home.recognize')} onPress={onRecognizePress} />
-        {/* « + » plus discret : pastille de 36 px (la zone de toucher reste de 44 px grâce au hitSlop). */}
-        <IconButton
-          icon="add"
-          accessibilityLabel={t('home.create')}
-          onPress={onCreatePress}
-          color={colors.ink}
-          size={22}
-          style={styles.addButton}
-        />
+        {/* Créer un spot : cercle orange avec un « + », même taille que la caméra (pas de pastille autour). */}
+        <IconButton icon="add-circle" accessibilityLabel={t('home.create')} onPress={onCreatePress} color={colors.accent} size={28} />
       </View>
     </View>
   );
@@ -52,5 +45,4 @@ const styles = StyleSheet.create({
   titleBox: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: fonts.displayBold, fontSize: 22, color: colors.ink },
   actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  addButton: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.accent },
 });
