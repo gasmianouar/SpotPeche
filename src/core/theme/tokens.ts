@@ -13,8 +13,8 @@ export const colors = {
   accent: '#E9A23B', // bouton « + »
   night: '#0C3438', // fond de l'écran de connexion
   nightText: '#B7D3D6',
-  mine: '#137A42', // marqueurs verts : mes spots
-  community: '#D63A2C', // marqueurs rouges : spots des autres
+  mine: '#137A42', // marqueurs verts : mes spots (épingle « poisson »)
+  community: '#E9A23B', // marqueurs orange : spots des autres (épingle « poisson », même orange que l'app)
   facebook: '#1877F2',
   apple: '#000000',
   googleText: '#1F1F1F', // bouton Google clair
