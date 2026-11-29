@@ -196,6 +196,8 @@ const styles = StyleSheet.create({
   empty: { fontFamily: fonts.body, fontSize: 14, color: colors.muted, textAlign: 'center', marginTop: spacing.xl },
   card: {
     flex: 1,
+    // Une seule carte sur la dernière ligne (ou un seul résultat) : elle garde la largeur d'une colonne.
+    maxWidth: '50%',
     padding: 6,
     gap: 4,
     borderRadius: radius.lg,
