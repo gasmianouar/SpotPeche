@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { TranslationKey } from '@/core/i18n/translations';
@@ -8,7 +8,7 @@ import { colors, fonts, radius, spacing } from '@/core/theme/tokens';
 import { IconButton } from '@/shared/ui/IconButton';
 
 import type { CatalogKind } from '../../domain/entities/Catalog';
-import { catalogImage } from '../catalog/catalogImages';
+import { CatalogArt } from '../catalog/CatalogArt';
 import type { CatalogPickerVm, HabitatFilter } from './CatalogPickerVm';
 
 const HABITATS: { value: HabitatFilter; label: TranslationKey }[] = [
@@ -103,7 +103,7 @@ export function CatalogPickerScreen({ kind, vm }: { kind: CatalogKind; vm: Catal
             style={[styles.card, item.selected && styles.cardSelected, item.locked && styles.cardLocked]}
           >
             <View style={styles.art}>
-              <Image source={catalogImage(kind, item.id)} style={styles.artImage} resizeMode="contain" />
+              <CatalogArt kind={kind} id={item.id} drawingStyle={styles.artImage} />
               {item.selected && (
                 <View style={[styles.check, item.locked && styles.checkLocked]}>
                   <Ionicons name="checkmark" size={16} color={colors.surface} />
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
   },
   cardSelected: { borderColor: colors.primary },
   cardLocked: { borderColor: colors.border },
-  art: { height: 92, borderRadius: 12, backgroundColor: '#E8F1F2', alignItems: 'center', justifyContent: 'center' },
+  art: { height: 92, borderRadius: 12, backgroundColor: '#E8F1F2', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   artImage: { width: 120, height: 60 },
   check: {
     position: 'absolute',

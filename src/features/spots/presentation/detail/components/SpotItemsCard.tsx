@@ -1,13 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useI18n } from '@/core/i18n/useI18n';
 import { colors, fonts, radius, spacing } from '@/core/theme/tokens';
 
 import type { CatalogItem, CatalogKind } from '../../../domain/entities/Catalog';
 import { catalogName } from '../../catalog/catalogName';
-import { catalogImage } from '../../catalog/catalogImages';
+import { CatalogArt } from '../../catalog/CatalogArt';
 
 interface Props {
   species: readonly CatalogItem[];
@@ -48,7 +48,7 @@ function ItemsRow({ kind, title, addLabel, items, onAdd }: RowProps) {
   const thumbnails = items.map((item) => (
     <View key={item.id} style={styles.item}>
       <View style={styles.thumb}>
-        <Image source={catalogImage(kind, item.id)} style={styles.thumbImage} resizeMode="contain" />
+        <CatalogArt kind={kind} id={item.id} drawingStyle={styles.thumbImage} />
       </View>
       <Text style={styles.itemLabel} numberOfLines={1}>
         {catalogName(item, language)}

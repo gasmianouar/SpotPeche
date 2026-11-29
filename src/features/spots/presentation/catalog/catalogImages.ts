@@ -1,6 +1,7 @@
 import type { ImageSourcePropType } from 'react-native';
 
 import { SPECIES_CATALOG, type CatalogKind, type SpeciesFamily } from '../../domain/entities/Catalog';
+import { SPECIES_PHOTOS } from './speciesPhotos';
 
 /**
  * Illustrations du catalogue (fichiers PNG en 1x, 2x et 3x dans assets/catalog).
@@ -55,4 +56,12 @@ export function catalogImage(kind: CatalogKind, id: string): ImageSourcePropType
   if (SPECIES_IMAGES[id]) return SPECIES_IMAGES[id];
   const family = SPECIES_CATALOG.find((s) => s.id === id)?.family;
   return family ? familyImage(family) : undefined;
+}
+
+/**
+ * PHOTO réelle de l'espèce (s'il y en a une) : c'est elle qu'on montre en priorité.
+ * Les dessins restent pour les appâts et en secours.
+ */
+export function catalogPhoto(kind: CatalogKind, id: string): ImageSourcePropType | undefined {
+  return kind === 'species' ? SPECIES_PHOTOS[id] : undefined;
 }

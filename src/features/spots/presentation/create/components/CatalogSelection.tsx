@@ -1,12 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useI18n } from '@/core/i18n/useI18n';
 import { colors, fonts, radius } from '@/core/theme/tokens';
 
 import { catalogName } from '../../catalog/catalogName';
 import type { CatalogItem, CatalogKind } from '../../../domain/entities/Catalog';
-import { catalogImage } from '../../catalog/catalogImages';
+import { CatalogArt } from '../../catalog/CatalogArt';
 
 interface Props {
   kind: CatalogKind;
@@ -34,7 +34,7 @@ export function CatalogSelection({ kind, title, items, onChoose }: Props) {
         {items.map((item) => (
           <View key={item.id} style={styles.item}>
             <View style={styles.thumb}>
-              <Image source={catalogImage(kind, item.id)} style={styles.thumbImage} resizeMode="contain" />
+              <CatalogArt kind={kind} id={item.id} drawingStyle={styles.thumbImage} />
             </View>
             <Text style={styles.itemLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
               {catalogName(item, language)}
