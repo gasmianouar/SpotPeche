@@ -47,4 +47,15 @@ describe('GetLocalWeather', () => {
     expect(result.place.isFallback).toBe(true);
     expect(result.place.name).toBe('Position actuelle');
   });
+
+  it('donne la météo d’une ville choisie, sans GPS', async () => {
+    const weather = new FakeWeather();
+    const creteil = { id: '1', name: 'Créteil', region: 'France', coordinates: { latitude: 48.79, longitude: 2.46 } };
+    const noGps: LocationService = { getCurrentPosition: () => Promise.reject(new Error('ne doit pas servir')) };
+
+    const result = await new GetLocalWeather(noGps, resolver(null), weather).executeFor(creteil);
+
+    expect(weather.requested).toEqual(creteil.coordinates);
+    expect(result.place).toEqual({ name: 'Créteil', coordinates: creteil.coordinates, isFallback: false });
+  });
 });

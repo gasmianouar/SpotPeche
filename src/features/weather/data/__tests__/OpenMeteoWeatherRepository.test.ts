@@ -83,4 +83,10 @@ describe('OpenMeteoWeatherRepository', () => {
 
     await expect(repository.getForecast({ latitude: 0, longitude: 0 })).rejects.toThrow('503');
   });
+
+  it('garde les journées entières depuis minuit avec wholeDays', () => {
+    const forecast = mapOpenMeteoResponse(DTO, { wholeDays: true });
+    expect(forecast.hourly[0].localTime).toBe(DTO.hourly.time[0]);
+    expect(forecast.hourly).toHaveLength(DTO.hourly.time.length);
+  });
 });

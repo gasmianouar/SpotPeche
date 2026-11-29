@@ -43,6 +43,7 @@ import { RemoteAiFishActivityAdvisor } from '@/features/fishingForecast/data/Rem
 import { ResilientFishActivityAdvisor } from '@/features/fishingForecast/data/ResilientFishActivityAdvisor';
 import type { FishActivityAdvisor } from '@/features/fishingForecast/domain/ports/FishActivityAdvisor';
 import { GetSpotFishingConditions } from '@/features/fishingForecast/domain/usecases/GetSpotFishingConditions';
+import { GetHourlyFishActivity } from '@/features/fishingForecast/domain/usecases/GetHourlyFishActivity';
 import { RateForecastReliability } from '@/features/fishingForecast/domain/usecases/RateForecastReliability';
 import { SignInWithProvider } from '@/features/auth/domain/usecases/SignInWithProvider';
 import { SignOut } from '@/features/auth/domain/usecases/SignOut';
@@ -82,7 +83,10 @@ import { PostMessage } from '@/features/spots/domain/usecases/PostMessage';
 import { ReactToMessage } from '@/features/spots/domain/usecases/ReactToMessage';
 import { VoteActivity } from '@/features/spots/domain/usecases/VoteActivity';
 import { RecognizeFromPhoto } from '@/features/spots/domain/usecases/RecognizeFromPhoto';
+import { KvRecentCitiesRepository } from '@/features/weather/data/KvRecentCitiesRepository';
+import { OpenMeteoGeocodingRepository } from '@/features/weather/data/OpenMeteoGeocodingRepository';
 import { OpenMeteoWeatherRepository } from '@/features/weather/data/OpenMeteoWeatherRepository';
+import { SearchCities } from '@/features/weather/domain/usecases/SearchCities';
 import { GetLocalWeather } from '@/features/weather/domain/usecases/GetLocalWeather';
 
 /**
@@ -111,6 +115,8 @@ export interface Dependencies {
   recognizeFromPhoto: RecognizeFromPhoto;
   getLocalWeather: GetLocalWeather;
   getSpotFishingConditions: GetSpotFishingConditions;
+  searchCities: SearchCities;
+  getHourlyFishActivity: GetHourlyFishActivity;
   rateForecastReliability: RateForecastReliability;
   locationService: LocationService;
   preciseLocationService: PreciseLocationService;
@@ -231,6 +237,9 @@ export function createDependencies(): Dependencies {
     ),
     getLocalWeather: new GetLocalWeather(expoLocation, expoLocation, weatherRepository),
     getSpotFishingConditions: new GetSpotFishingConditions(weatherRepository, fishActivityAdvisor, localAdvisor, ratingRepository),
+    // Écran Météo : recherche de ville, et activité des poissons heure par heure sur 3 jours.
+    searchCities: new SearchCities(new OpenMeteoGeocodingRepository(), new KvRecentCitiesRepository()),
+    getHourlyFishActivity: new GetHourlyFishActivity(weatherRepository),
     rateForecastReliability: new RateForecastReliability(ratingRepository),
     locationService: expoLocation,
     preciseLocationService: expoLocation,

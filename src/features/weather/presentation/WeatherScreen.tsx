@@ -9,6 +9,7 @@ import { colors, fonts, radius, spacing } from '@/core/theme/tokens';
 import { CURRENT_POSITION_NAME } from '../domain/usecases/GetLocalWeather';
 
 import { Card } from './components/Card';
+import { CitySearchBar } from './components/CitySearchBar';
 import { CurrentWeatherCard } from './components/CurrentWeatherCard';
 import { DailyForecastList } from './components/DailyForecastList';
 import { FishingIndexCard } from './components/FishingIndexCard';
@@ -18,7 +19,8 @@ import { formatClock, moonPhaseKey } from './weatherFormat';
 
 /** VUE de l'écran Météo (écran 4 de la maquette). */
 export function WeatherScreen() {
-  const { uiState, refresh } = useWeatherViewModel();
+  const { uiState, refresh, city, query, setQuery, search, recentCities, selectCity, showMyPosition, openFishActivity } =
+    useWeatherViewModel();
   const { t } = useI18n();
   const weather = uiState.status === 'success' ? uiState.weather : null;
 
@@ -30,8 +32,30 @@ export function WeatherScreen() {
           {t('weather.title')}
         </Text>
         <View style={styles.placeRow}>
-          <Ionicons name={weather?.place.isFallback ? 'location-outline' : 'navigate'} size={14} color={colors.muted} />
-          <Text style={styles.place}>{weather ? (weather.place.name === CURRENT_POSITION_NAME ? t('weather.currentPosition') : weather.place.name) : t('weather.locating')}</Text>
+          <Ionicons
+            name={city ? 'location' : weather?.place.isFallback ? 'location-outline' : 'navigate'}
+            size={14}
+            color={colors.muted}
+          />
+          <Text style={styles.place} numberOfLines={1}>
+            {city
+              ? [city.name, city.region].filter(Boolean).join(' · ')
+              : weather
+                ? weather.place.name === CURRENT_POSITION_NAME
+                  ? t('weather.currentPosition')
+                  : weather.place.name
+                : t('weather.locating')}
+          </Text>
+        </View>
+        <View style={styles.search}>
+          <CitySearchBar
+            query={query}
+            onChangeQuery={setQuery}
+            search={search}
+            recentCities={recentCities}
+            onSelect={selectCity}
+            onMyPosition={showMyPosition}
+          />
         </View>
       </View>
 
@@ -57,17 +81,18 @@ export function WeatherScreen() {
       {uiState.status === 'success' && weather && (
         <ScrollView
           contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
           refreshControl={
             <RefreshControl refreshing={uiState.isRefreshing} onRefresh={refresh} tintColor={colors.primary} />
           }
         >
-          {weather.place.isFallback && (
+          {weather.place.isFallback && !city && (
             <Text style={styles.notice}>
               {t('weather.fallbackNotice')}
             </Text>
           )}
           <CurrentWeatherCard current={weather.forecast.current} />
-          <FishingIndexCard index={weather.fishingIndex} />
+          <FishingIndexCard index={weather.fishingIndex} onPress={openFishActivity} />
           <HourlyForecastStrip hours={weather.forecast.hourly} />
 
           <View style={styles.twoColumns}>
@@ -96,15 +121,17 @@ export function WeatherScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ground },
   header: {
-    height: 64,
-    justifyContent: 'center',
+    paddingTop: spacing.md,
+    paddingBottom: spacing.md,
     paddingHorizontal: 20,
+    zIndex: 1,
     backgroundColor: colors.surface,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.border,
   },
   title: { fontFamily: fonts.displayBold, fontSize: 20, color: colors.ink },
   placeRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  search: { marginTop: spacing.md },
   place: { fontFamily: fonts.body, fontSize: 13, color: colors.muted },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md, padding: spacing.xl },
   message: { fontFamily: fonts.body, fontSize: 15, color: colors.muted, textAlign: 'center' },
