@@ -50,7 +50,17 @@ describe('Catalogue', () => {
     expect(SPECIES_CATALOG).toHaveLength(60);
   });
 
-  it('les appâts n’ont ni milieu ni famille', () => {
-    BAIT_CATALOG.forEach((b) => expect(b.habitat ?? b.family).toBeUndefined());
+  it('les appâts n’ont pas de famille ; leur milieu est mer, eau douce ou absent (les deux)', () => {
+    BAIT_CATALOG.forEach((b) => {
+      expect(b.family).toBeUndefined();
+      expect([undefined, 'sea', 'fresh']).toContain(b.habitat);
+    });
+  });
+
+  it('les appâts de mer passent en premier', () => {
+    const firstFresh = BAIT_CATALOG.findIndex((b) => b.habitat === 'fresh');
+    const lastSea = BAIT_CATALOG.map((b) => b.habitat).lastIndexOf('sea');
+    expect(lastSea).toBeLessThan(firstFresh);
+    expect(BAIT_CATALOG.filter((b) => b.habitat === 'sea').length).toBeGreaterThanOrEqual(15);
   });
 });

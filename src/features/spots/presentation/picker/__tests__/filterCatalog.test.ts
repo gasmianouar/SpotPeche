@@ -23,8 +23,25 @@ describe('filterCatalog', () => {
     expect(filterCatalog('species', 'chelon', 'all').map((i) => i.id)).toEqual(['mulet']);
   });
 
-  it('ignore le milieu pour les appâts', () => {
-    expect(filterCatalog('bait', '', 'sea')).toHaveLength(8);
+  it('appâts : la mer d’abord, et le filtre « Mer » montre aussi les appâts qui servent partout', () => {
+    const sea = filterCatalog('bait', '', 'sea').map((i) => i.id);
+    expect(sea[0]).toBe('bibi');
+    expect(sea).toEqual(expect.arrayContaining(['americain', 'crevette', 'turlutte', 'shad', 'spoon']));
+    expect(sea).not.toContain('boilie');
+    const fresh = filterCatalog('bait', '', 'fresh').map((i) => i.id);
+    expect(fresh).toEqual(expect.arrayContaining(['worm', 'maggot', 'corn', 'boilie', 'fly', 'shad']));
+    expect(fresh).not.toContain('bibi');
+    expect(filterCatalog('bait', '', 'all').length).toBeGreaterThanOrEqual(25);
+  });
+
+  it('trouve les appâts de mer par leur nom ou un autre nom courant', () => {
+    expect(filterCatalog('bait', 'bibi', 'fresh').map((i) => i.id)).toEqual(['bibi']);
+    expect(filterCatalog('bait', 'Bibi', 'sea').map((i) => i.id)).toEqual(['bibi']);
+    expect(filterCatalog('bait', 'ver de sable', 'all').map((i) => i.id)).toEqual(['arenicole']);
+    expect(filterCatalog('bait', 'sabiki', 'all').map((i) => i.id)).toEqual(['mitraillette']);
+    expect(filterCatalog('bait', 'ver', 'all').map((i) => i.id)).toEqual(
+      expect.arrayContaining(['americain', 'dure', 'arenicole', 'worm']),
+    );
   });
 
   it('« dorade » trouve la daurade royale en premier, puis le griset (dorade grise)', () => {

@@ -37,6 +37,25 @@ const FAMILY_IMAGES: Partial<Record<SpeciesFamily, ImageSourcePropType>> = {
 };
 
 const BAIT_IMAGES: Record<string, ImageSourcePropType> = {
+  // Mer (scripts/catalog/draw_sea_baits.py)
+  bibi: require('../../../../../assets/catalog/bait-bibi.png'),
+  americain: require('../../../../../assets/catalog/bait-americain.png'),
+  dure: require('../../../../../assets/catalog/bait-dure.png'),
+  arenicole: require('../../../../../assets/catalog/bait-arenicole.png'),
+  mourron: require('../../../../../assets/catalog/bait-mourron.png'),
+  gravette: require('../../../../../assets/catalog/bait-gravette.png'),
+  crevette: require('../../../../../assets/catalog/bait-crevette.png'),
+  crabe: require('../../../../../assets/catalog/bait-crabe.png'),
+  couteau: require('../../../../../assets/catalog/bait-couteau.png'),
+  moule: require('../../../../../assets/catalog/bait-moule.png'),
+  sardine: require('../../../../../assets/catalog/bait-sardine.png'),
+  encornet: require('../../../../../assets/catalog/bait-encornet.png'),
+  pain: require('../../../../../assets/catalog/bait-pain.png'),
+  jig: require('../../../../../assets/catalog/bait-jig.png'),
+  popper: require('../../../../../assets/catalog/bait-popper.png'),
+  turlutte: require('../../../../../assets/catalog/bait-turlutte.png'),
+  mitraillette: require('../../../../../assets/catalog/bait-mitraillette.png'),
+  // Eau douce et partout
   worm: require('../../../../../assets/catalog/bait-worm.png'),
   maggot: require('../../../../../assets/catalog/bait-maggot.png'),
   corn: require('../../../../../assets/catalog/bait-corn.png'),

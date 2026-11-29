@@ -25,7 +25,8 @@ export const normalize = (text: string) =>
  */
 export function filterCatalog(kind: CatalogKind, query: string, habitat: HabitatFilter = 'all') {
   const q = normalize(query.trim());
-  if (!q) return catalogFor(kind).filter((item) => kind === 'bait' || habitat === 'all' || item.habitat === habitat);
+  // Sans milieu (`habitat` absent) : un appât qui sert en mer comme en eau douce, montré dans les deux.
+  if (!q) return catalogFor(kind).filter((item) => habitat === 'all' || !item.habitat || item.habitat === habitat);
 
   // On cherche dans les trois langues : « bar », « seabass » ou « القاروص » trouvent la même espèce.
   const names = (item: ReturnType<typeof catalogFor>[number]) => [
@@ -81,8 +82,9 @@ export function useCatalogPickerViewModel(kind: CatalogKind): CatalogPickerVm {
     items,
     query,
     setQuery,
-    // Filtre Mer · Eau douce · Tout : espèces seulement.
-    ...(kind === 'species' ? { habitat, setHabitat } : {}),
+    // Filtre Mer · Eau douce · Tout (Mer par défaut), pour les espèces comme pour les appâts.
+    habitat,
+    setHabitat,
     countLabel: t('picker.selectedCount', { count: selectedIds.length }),
     confirmLabel: t('common.ok'),
     isSaving: false,

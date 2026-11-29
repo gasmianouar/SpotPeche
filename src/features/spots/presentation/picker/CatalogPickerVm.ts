@@ -1,6 +1,6 @@
 import type { CatalogItem, Habitat } from '../../domain/entities/Catalog';
 
-/** Filtre de la grille des espèces : un milieu, ou tout. */
+/** Filtre de la grille (espèces ou appâts) : un milieu, ou tout. */
 export type HabitatFilter = Habitat | 'all';
 
 /** Un élément de la grille de choix. */
@@ -20,7 +20,7 @@ export interface CatalogPickerVm {
   readonly items: readonly PickerItem[];
   readonly query: string;
   setQuery(query: string): void;
-  /** Filtre par milieu : seulement pour les espèces (absent pour les appâts). Mer par défaut. */
+  /** Filtre par milieu (espèces et appâts). Mer par défaut. */
   readonly habitat?: HabitatFilter;
   readonly setHabitat?: (habitat: HabitatFilter) => void;
   /** Ex. « 2 sélectionné(s) » ou « 1 ajout ». */

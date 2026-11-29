@@ -137,15 +137,46 @@ export const SPECIES_CATALOG: readonly CatalogItem[] = [
   fresh('gardon', 'Gardon', 'Rutilus rutilus'),
 ];
 
+/**
+ * Appâts. Les utilisateurs pêchent surtout en MER : les appâts de mer passent en premier
+ * (vers marins, crustacés, coquillages, poisson, leurres de mer), puis ceux qui servent partout,
+ * puis ceux d'eau douce. `habitat` absent = appât utilisé en mer comme en eau douce.
+ */
+const seaBait = (id: string, name: string, aliases?: string[]): CatalogItem => ({ id, name, habitat: 'sea', ...(aliases ? { aliases } : {}) });
+const freshBait = (id: string, name: string, aliases?: string[]): CatalogItem => ({ id, name, habitat: 'fresh', ...(aliases ? { aliases } : {}) });
+const anyBait = (id: string, name: string, aliases?: string[]): CatalogItem => ({ id, name, ...(aliases ? { aliases } : {}) });
+
 export const BAIT_CATALOG: readonly CatalogItem[] = [
-  { id: 'worm', name: 'Ver de terre' },
-  { id: 'maggot', name: 'Asticots' },
-  { id: 'corn', name: 'Maïs' },
-  { id: 'boilie', name: 'Bouillette' },
-  { id: 'shad', name: 'Leurre souple' },
-  { id: 'spoon', name: 'Cuillère' },
-  { id: 'crank', name: 'Poisson nageur' },
-  { id: 'fly', name: 'Mouche' },
+  // Mer : vers marins
+  seaBait('bibi', 'Bibi', ['siponcle', 'ver cacahuète']),
+  seaBait('americain', 'Ver américain', ['ver de sang', 'bloodworm']),
+  seaBait('dure', 'Ver dure (coréen)', ['ver coréen', 'demi-dure', 'escabène']),
+  seaBait('arenicole', 'Arénicole (ver de sable)', ['ver de sable', 'buse']),
+  seaBait('mourron', 'Mourron', ['mouron', 'ver rouge']),
+  seaBait('gravette', 'Gravette', ['néréis', 'ver de vase']),
+  // Mer : crustacés, coquillages, poisson
+  seaBait('crevette', 'Crevette', ['bouquet', 'crevette grise']),
+  seaBait('crabe', 'Crabe (mou ou vert)', ['crabe mou', 'crabe vert', 'piade']),
+  seaBait('couteau', 'Couteau'),
+  seaBait('moule', 'Moule'),
+  seaBait('sardine', 'Sardine', ['poisson frais', 'lanière de maquereau', 'maquereau', 'anchois']),
+  seaBait('encornet', 'Lamelles d’encornet', ['encornet', 'calamar', 'calmar', 'seiche']),
+  seaBait('pain', 'Mie de pain', ['pain']),
+  // Mer : leurres
+  seaBait('jig', 'Jig métallique', ['leurre métallique', 'casting jig', 'madai']),
+  seaBait('popper', 'Leurre de surface', ['popper', 'stickbait']),
+  seaBait('turlutte', 'Turlutte', ['egi', 'jig à seiche', 'jig à calmar']),
+  seaBait('mitraillette', 'Mitraillette (plumes)', ['plumes', 'sabiki']),
+  // Mer et eau douce
+  anyBait('shad', 'Leurre souple'),
+  anyBait('crank', 'Poisson nageur'),
+  anyBait('spoon', 'Cuillère'),
+  // Eau douce
+  freshBait('worm', 'Ver de terre'),
+  freshBait('maggot', 'Asticots'),
+  freshBait('corn', 'Maïs'),
+  freshBait('boilie', 'Bouillette'),
+  freshBait('fly', 'Mouche'),
 ];
 
 export function catalogFor(kind: CatalogKind): readonly CatalogItem[] {
