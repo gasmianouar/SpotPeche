@@ -5,9 +5,8 @@ import { useI18n } from '@/core/i18n/useI18n';
 
 import { catalogFor, type CatalogKind } from '../../domain/entities/Catalog';
 import { catalogName } from '../catalog/catalogName';
-import type { HabitatFilter } from './CatalogPickerVm';
 import { selectIds, useSpotDraftStore } from '../create/spotDraftStore';
-import type { CatalogPickerVm } from './CatalogPickerVm';
+import type { CatalogPickerVm, HabitatFilter } from './CatalogPickerVm';
 
 /** Retire accents et majuscules : « perche » trouve « Perche », « mais » trouve « Maïs ». */
 export const normalize = (text: string) =>
@@ -17,24 +16,42 @@ export const normalize = (text: string) =>
     .toLowerCase();
 
 /**
- * Filtre du catalogue : par milieu (espèces seulement) et par la recherche (nom français, latin,
- * ou nom latin d'un membre d'un groupe). Une recherche tapée cherche dans TOUS les milieux :
+ * Filtre du catalogue : par milieu (espèces seulement) et par la recherche (nom français, autres noms
+ * courants, latin, ou nom latin d'un membre d'un groupe). Une recherche tapée cherche dans TOUS les milieux :
  * taper « brochet » avec le filtre « Mer » doit quand même le trouver.
+ *
+ * Les résultats d'une recherche sont CLASSÉS : un nom identique d'abord (« dorade » → Daurade royale),
+ * puis un nom qui commence par la recherche, puis un mot qui commence par elle, puis le reste.
  */
 export function filterCatalog(kind: CatalogKind, query: string, habitat: HabitatFilter = 'all') {
   const q = normalize(query.trim());
+  if (!q) return catalogFor(kind).filter((item) => kind === 'bait' || habitat === 'all' || item.habitat === habitat);
+
   // On cherche dans les trois langues : « bar », « seabass » ou « القاروص » trouvent la même espèce.
   const names = (item: ReturnType<typeof catalogFor>[number]) => [
     item.name,
+    ...(item.aliases ?? []),
     catalogName(item, 'en'),
     catalogName(item, 'ar'),
     item.latinName ?? '',
     ...(item.members ?? []),
   ];
-  return catalogFor(kind).filter((item) => {
-    if (q) return names(item).some((n) => normalize(n).includes(q));
-    return kind === 'bait' || habitat === 'all' || item.habitat === habitat;
-  });
+  return catalogFor(kind)
+    .map((item, order) => ({ item, order, rank: Math.min(...names(item).map((n) => matchRank(normalize(n), q))) }))
+    .filter((r) => r.rank < NO_MATCH)
+    .sort((a, b) => a.rank - b.rank || a.order - b.order)
+    .map((r) => r.item);
+}
+
+const NO_MATCH = 4;
+
+/** 0 : identique · 1 : commence par · 2 : un mot commence par · 3 : contient · 4 : rien. */
+function matchRank(name: string, q: string): number {
+  if (name === q) return 0;
+  if (name.startsWith(q)) return 1;
+  if (name.split(/[\s()'’-]+/).some((word) => word.startsWith(q))) return 2;
+  if (name.includes(q)) return 3;
+  return NO_MATCH;
 }
 
 /**
