@@ -71,10 +71,11 @@ export const SPECIES_PHOTOS: Record<string, ImageSourcePropType> = {
 
 export interface PhotoCredit {
   readonly id: string;
-  /** Texte de crédit fourni par iNaturalist : « (c) Auteur, some rights reserved (CC BY) ». */
+  /** Texte de crédit : « (c) Auteur, some rights reserved (CC BY) » (iNaturalist) ou « Auteur, CC BY-SA 3.0 (Wikimedia Commons) ». */
   readonly attribution: string;
-  readonly license: 'cc0' | 'cc-by' | 'cc-by-sa';
-  /** Observation d'origine. */
+  /** Licence libre : cc0, cc-by, cc-by-sa (iNaturalist) ou « CC BY-SA 3.0 », « Public domain »… (Wikimedia). */
+  readonly license: string;
+  /** Page d'origine de la photo. */
   readonly url: string;
 }
 

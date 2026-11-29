@@ -5,7 +5,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { TranslationKey } from '@/core/i18n/translations';
 import { useI18n } from '@/core/i18n/useI18n';
 import { colors, fonts, spacing } from '@/core/theme/tokens';
-import { SPECIES_CATALOG } from '@/features/spots/domain/entities/Catalog';
+import { BAIT_CATALOG, SPECIES_CATALOG } from '@/features/spots/domain/entities/Catalog';
+import { BAIT_PHOTO_CREDITS } from '@/features/spots/presentation/catalog/baitPhotos';
 import { catalogName } from '@/features/spots/presentation/catalog/catalogName';
 import { SPECIES_PHOTO_CREDITS } from '@/features/spots/presentation/catalog/speciesPhotos';
 import { IconButton } from '@/shared/ui/IconButton';
@@ -22,8 +23,8 @@ export const CREDITS: readonly { title: TranslationKey; text: TranslationKey }[]
 export function AboutScreen() {
   const router = useRouter();
   const { t, language } = useI18n();
-  const speciesName = (id: string) => {
-    const item = SPECIES_CATALOG.find((s) => s.id === id);
+  const nameOf = (catalog: typeof SPECIES_CATALOG, id: string) => {
+    const item = catalog.find((s) => s.id === id);
     return item ? catalogName(item, language) : id;
   };
 
@@ -47,7 +48,16 @@ export function AboutScreen() {
           <Text style={styles.text}>{t('about.speciesPhotos.text')}</Text>
           {SPECIES_PHOTO_CREDITS.map((c) => (
             <Text key={c.id} style={styles.credit}>
-              {speciesName(c.id)} : {c.attribution}
+              {nameOf(SPECIES_CATALOG, c.id)} : {c.attribution}
+            </Text>
+          ))}
+        </View>
+        <View style={styles.block}>
+          <Text style={styles.subtitle}>{t('about.baitPhotos.title')}</Text>
+          <Text style={styles.text}>{t('about.baitPhotos.text')}</Text>
+          {BAIT_PHOTO_CREDITS.map((c) => (
+            <Text key={c.id} style={styles.credit}>
+              {nameOf(BAIT_CATALOG, c.id)} : {c.attribution}
             </Text>
           ))}
         </View>

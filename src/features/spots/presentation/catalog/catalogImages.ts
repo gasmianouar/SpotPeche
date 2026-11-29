@@ -1,6 +1,7 @@
 import type { ImageSourcePropType } from 'react-native';
 
 import { SPECIES_CATALOG, type CatalogKind, type SpeciesFamily } from '../../domain/entities/Catalog';
+import { BAIT_PHOTOS } from './baitPhotos';
 import { SPECIES_PHOTOS } from './speciesPhotos';
 
 /**
@@ -78,9 +79,9 @@ export function catalogImage(kind: CatalogKind, id: string): ImageSourcePropType
 }
 
 /**
- * PHOTO réelle de l'espèce (s'il y en a une) : c'est elle qu'on montre en priorité.
- * Les dessins restent pour les appâts et en secours.
+ * PHOTO réelle de l'espèce ou de l'appât (s'il y en a une) : c'est elle qu'on montre en priorité.
+ * Les dessins restent en secours.
  */
 export function catalogPhoto(kind: CatalogKind, id: string): ImageSourcePropType | undefined {
-  return kind === 'species' ? SPECIES_PHOTOS[id] : undefined;
+  return kind === 'species' ? SPECIES_PHOTOS[id] : BAIT_PHOTOS[id];
 }
