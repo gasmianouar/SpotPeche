@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useI18n } from '@/core/i18n/useI18n';
-import { colors, fonts, radius, spacing } from '@/core/theme/tokens';
+import { cardBorder, colors, fonts, radius, spacing } from '@/core/theme/tokens';
 import type { HourlyForecast } from '@/features/weather/domain/entities/Weather';
 import { conditionIcon, formatHour, formatTemperature } from '@/features/weather/presentation/weatherFormat';
 
@@ -28,7 +28,7 @@ export function CompactHourlyStrip({ hours }: { hours: readonly HourlyForecast[]
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, paddingVertical: 10, gap: spacing.xs },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, ...cardBorder, paddingVertical: 10, gap: spacing.xs },
   title: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink, paddingHorizontal: 14 },
   row: { paddingHorizontal: 10, gap: 2 },
   item: { width: 48, alignItems: 'center', gap: 2, paddingVertical: 2 },

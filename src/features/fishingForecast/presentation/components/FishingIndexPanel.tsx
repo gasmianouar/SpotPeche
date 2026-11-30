@@ -1,8 +1,9 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { TranslationKey } from '@/core/i18n/translations';
 import { useI18n } from '@/core/i18n/useI18n';
-import { colors, fonts, radius, spacing } from '@/core/theme/tokens';
+import { cardBorder, colors, fonts, radius, spacing } from '@/core/theme/tokens';
 import { indexLabelKey, translateReason } from '@/features/weather/presentation/weatherFormat';
 
 import { clock } from '../../domain/services/localFishActivityModel';
@@ -10,10 +11,10 @@ import type { FishingForecast } from '../../domain/entities/FishingForecast';
 import type { ReliabilityValue } from '../../domain/entities/ReliabilityRating';
 import type { ReliabilityCount } from '../../domain/usecases/GetSpotFishingConditions';
 
-const RATINGS: Record<ReliabilityValue, { emoji: string; label: TranslationKey }> = {
-  reliable: { emoji: '👍', label: 'forecast.reliability.reliable' },
-  'so-so': { emoji: '😐', label: 'forecast.reliability.soSo' },
-  wrong: { emoji: '👎', label: 'forecast.reliability.wrong' },
+const RATINGS: Record<ReliabilityValue, { icon: keyof typeof Ionicons.glyphMap; label: TranslationKey }> = {
+  reliable: { icon: 'thumbs-up-outline', label: 'forecast.reliability.reliable' },
+  'so-so': { icon: 'remove', label: 'forecast.reliability.soSo' },
+  wrong: { icon: 'thumbs-down-outline', label: 'forecast.reliability.wrong' },
 };
 
 interface Props {
@@ -65,7 +66,7 @@ export function FishingIndexPanel({ forecast, reliability, myRating, onRate }: P
               onPress={() => onRate(value)}
               style={[styles.pill, selected && styles.pillSelected]}
             >
-              <Text style={styles.emoji}>{RATINGS[value].emoji}</Text>
+              <Ionicons name={RATINGS[value].icon} size={17} color={selected ? colors.primary : colors.muted} />
               <Text style={[styles.count, selected && styles.countSelected]}>{count}</Text>
             </Pressable>
           );
@@ -76,9 +77,9 @@ export function FishingIndexPanel({ forecast, reliability, myRating, onRate }: P
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, paddingVertical: 10, paddingHorizontal: 14, gap: spacing.sm },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, ...cardBorder, paddingVertical: 10, paddingHorizontal: 14, gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  badge: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#FBEBD3', alignItems: 'center', justifyContent: 'center' },
+  badge: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: '#FBEBD3', alignItems: 'center', justifyContent: 'center' },
   score: { fontFamily: fonts.displayBold, fontSize: 15, color: '#8A4B06' },
   texts: { flex: 1, gap: 1 },
   title: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink },
@@ -96,7 +97,7 @@ const styles = StyleSheet.create({
     minHeight: 34,
     minWidth: 50,
     paddingHorizontal: spacing.sm,
-    borderRadius: 17,
+    borderRadius: radius.md,
     borderWidth: 2,
     borderColor: 'transparent',
     backgroundColor: colors.ground,
@@ -106,7 +107,6 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   pillSelected: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
-  emoji: { fontSize: 15, lineHeight: 18 },
   count: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.muted },
   countSelected: { color: colors.primary },
 });

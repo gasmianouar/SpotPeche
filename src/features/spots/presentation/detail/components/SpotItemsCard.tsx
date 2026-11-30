@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useI18n } from '@/core/i18n/useI18n';
-import { colors, fonts, radius, spacing } from '@/core/theme/tokens';
+import { cardBorder, colors, fonts, radius, spacing } from '@/core/theme/tokens';
 
 import type { CatalogItem, CatalogKind } from '../../../domain/entities/Catalog';
 import { catalogName } from '../../catalog/catalogName';
@@ -96,7 +96,7 @@ function ItemsRow({ kind, title, addLabel, items, onAdd }: RowProps) {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, paddingVertical: 14, paddingHorizontal: spacing.lg, gap: spacing.md },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, ...cardBorder, paddingVertical: 14, paddingHorizontal: spacing.lg, gap: spacing.md },
   separator: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
   block: { gap: spacing.sm },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
@@ -105,14 +105,14 @@ const styles = StyleSheet.create({
   add: {
     minHeight: 36,
     paddingHorizontal: 12,
-    borderRadius: 18,
+    borderRadius: radius.md,
     backgroundColor: colors.primarySoft,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
   },
   addLabel: { fontFamily: fonts.bodyBold, fontSize: 13, color: '#0A434A' },
-  toggle: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.ground, alignItems: 'center', justifyContent: 'center' },
+  toggle: { width: 36, height: 36, borderRadius: radius.md, backgroundColor: colors.ground, alignItems: 'center', justifyContent: 'center' },
   empty: { fontFamily: fonts.body, fontSize: 13, color: colors.muted },
   line: { gap: 6 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 6, rowGap: spacing.sm },
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   thumb: {
     width: 48,
     height: 48,
-    borderRadius: 24,
+    borderRadius: radius.md,
     backgroundColor: '#E8F1F2',
     alignItems: 'center',
     justifyContent: 'center',

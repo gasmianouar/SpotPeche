@@ -44,7 +44,7 @@ function Metric({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.night, borderRadius: 20, padding: 20, gap: spacing.lg },
+  card: { backgroundColor: colors.night, borderRadius: radius.lg, padding: 20, gap: spacing.lg },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   main: { gap: 4 },
   caption: { fontFamily: fonts.body, fontSize: 14, color: colors.nightText },

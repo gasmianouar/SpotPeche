@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fonts, spacing } from '@/core/theme/tokens';
+import { colors, fonts, radius, spacing } from '@/core/theme/tokens';
 
 import { useI18n } from '@/core/i18n/useI18n';
 
@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
   badge: {
     width: 56,
     height: 56,
-    borderRadius: 28,
+    borderRadius: radius.lg,
     backgroundColor: '#FBEBD3',
     alignItems: 'center',
     justifyContent: 'center',

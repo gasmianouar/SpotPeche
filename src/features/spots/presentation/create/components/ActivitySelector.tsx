@@ -1,11 +1,11 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useI18n } from '@/core/i18n/useI18n';
-import { colors, fonts, radius } from '@/core/theme/tokens';
+import { cardBorder, colors, fonts, radius } from '@/core/theme/tokens';
 
 import type { FishActivity } from '../../../domain/entities/Spot';
 import { ACTIVITY_OPTIONS } from '../../activityLabels';
-
 
 interface Props {
   value: FishActivity | null;
@@ -30,7 +30,7 @@ export function ActivitySelector({ value, onChange }: Props) {
               onPress={() => onChange(option.value)}
               style={[styles.option, selected && styles.optionSelected]}
             >
-              <Text style={styles.emoji}>{option.emoji}</Text>
+              <Ionicons name={option.icon} size={28} color={selected ? colors.primary : option.color} />
               <Text style={styles.label}>{t(option.label)}</Text>
             </Pressable>
           );
@@ -41,7 +41,7 @@ export function ActivitySelector({ value, onChange }: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: 16, gap: 12 },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, ...cardBorder, padding: 16, gap: 12 },
   title: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
   row: { flexDirection: 'row', gap: 8 },
   option: {
@@ -56,6 +56,5 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   optionSelected: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
-  emoji: { fontSize: 32, lineHeight: 38 },
   label: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink, textAlign: 'center' },
 });

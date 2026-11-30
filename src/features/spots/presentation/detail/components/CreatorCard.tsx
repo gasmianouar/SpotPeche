@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useI18n } from '@/core/i18n/useI18n';
-import { colors, fonts, radius, spacing } from '@/core/theme/tokens';
+import { cardBorder, colors, fonts, radius, spacing } from '@/core/theme/tokens';
 import { Avatar } from '@/shared/ui/Avatar';
 
 import type { FishActivity, Spot } from '../../../domain/entities/Spot';
@@ -56,7 +56,7 @@ export function CreatorCard({ spot, votes, myVote, onDirections, onShare, onVote
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, ...cardBorder, padding: spacing.lg, gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   who: { flex: 1, gap: 2 },
   name: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },

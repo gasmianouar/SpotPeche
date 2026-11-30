@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useI18n } from '@/core/i18n/useI18n';
-import { colors, fonts, spacing, touchTarget } from '@/core/theme/tokens';
+import { colors, fonts, radius, spacing, touchTarget } from '@/core/theme/tokens';
 
 import type { MessageQuote } from '../../../domain/entities/SpotMessage';
 import { MESSAGE_MAX_LENGTH } from '../../../domain/usecases/PostMessage';
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
     minHeight: 40,
     maxHeight: 120,
     marginBottom: 2,
-    borderRadius: 20,
+    borderRadius: radius.md,
     backgroundColor: colors.ground,
     paddingHorizontal: spacing.lg,
     paddingTop: 10,

@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { Language, LanguageOption } from '@/core/i18n/languages';
-import { colors, fonts } from '@/core/theme/tokens';
+import { colors, fonts, radius } from '@/core/theme/tokens';
 
 interface Props {
   label: string;
@@ -11,12 +11,12 @@ interface Props {
   onSelect: (language: Language) => void;
 }
 
-/** Choix de la langue : trois boutons sur une ligne (العربية · Français · English). Composant présentationnel. */
+/** Choix de la langue : libellé puis contrôle segmenté discret (Français · English · العربية). */
 export function LanguagePicker({ label, languages, selected, onSelect }: Props) {
   return (
     <View style={styles.wrapper}>
       <View style={styles.caption}>
-        <Ionicons name="globe-outline" size={14} color={colors.surface} />
+        <Ionicons name="globe-outline" size={16} color={colors.muted} />
         <Text style={styles.captionText}>{label}</Text>
       </View>
       <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.row}>
@@ -43,20 +43,29 @@ export function LanguagePicker({ label, languages, selected, onSelect }: Props) 
 }
 
 const styles = StyleSheet.create({
-  wrapper: { gap: 8, alignItems: 'center' },
+  wrapper: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   caption: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  captionText: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.surface },
+  captionText: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.muted },
   row: {
+    flex: 1,
     flexDirection: 'row',
-    alignSelf: 'stretch',
-    padding: 4,
-    borderRadius: 24,
-    backgroundColor: 'rgba(8,26,29,0.55)',
+    padding: 3,
+    borderRadius: radius.md,
+    backgroundColor: colors.ground,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.18)',
+    borderColor: colors.border,
   },
-  option: { flex: 1, minHeight: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
-  optionActive: { backgroundColor: colors.surface },
-  optionText: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.surface },
-  optionTextActive: { color: colors.night },
+  option: {
+    flex: 1,
+    minHeight: 40,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: 'transparent',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+  },
+  optionActive: { backgroundColor: colors.surface, borderColor: colors.borderStrong },
+  optionText: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.muted },
+  optionTextActive: { color: colors.primary },
 });

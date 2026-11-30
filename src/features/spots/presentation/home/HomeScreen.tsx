@@ -99,10 +99,12 @@ export function HomeScreen() {
 
 const floating = {
   shadowColor: colors.ink,
-  shadowOpacity: 0.14,
-  shadowRadius: 12,
-  shadowOffset: { width: 0, height: 4 },
-  elevation: 4,
+  shadowOpacity: 0.1,
+  shadowRadius: 6,
+  shadowOffset: { width: 0, height: 2 },
+  elevation: 2,
+  borderWidth: 1,
+  borderColor: colors.border,
 };
 
 const styles = StyleSheet.create({
@@ -128,7 +130,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     ...floating,
   },
-  savedBanner: { backgroundColor: colors.mine },
+  savedBanner: { backgroundColor: colors.mine, borderColor: colors.mine },
   savedText: { color: colors.surface },
   savedStrong: { fontFamily: fonts.bodyBold },
   bannerText: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.ink, textAlign: 'center' },
@@ -139,7 +141,7 @@ const styles = StyleSheet.create({
     bottom: spacing.lg,
     width: 48,
     height: 48,
-    borderRadius: 24,
+    borderRadius: radius.md,
     backgroundColor: colors.surface,
     ...floating,
   },

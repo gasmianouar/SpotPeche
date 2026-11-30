@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, touchTarget } from '@/core/theme/tokens';
+import { colors, radius, touchTarget } from '@/core/theme/tokens';
 
 import { flipIfRtl } from './directionalIcon';
 
@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
   base: {
     width: touchTarget,
     height: touchTarget,
-    borderRadius: touchTarget / 2,
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
   },

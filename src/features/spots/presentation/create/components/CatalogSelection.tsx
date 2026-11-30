@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useI18n } from '@/core/i18n/useI18n';
-import { colors, fonts, radius } from '@/core/theme/tokens';
+import { cardBorder, colors, fonts, radius } from '@/core/theme/tokens';
 
 import { catalogName } from '../../catalog/catalogName';
 import type { CatalogItem, CatalogKind } from '../../../domain/entities/Catalog';
@@ -58,7 +58,7 @@ export function CatalogSelection({ kind, title, items, onChoose }: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: 16, gap: 14 },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, ...cardBorder, padding: 16, gap: 14 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   title: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
   link: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.primary },
@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
   thumb: {
     width: 64,
     height: 64,
-    borderRadius: 32,
+    borderRadius: radius.md,
     backgroundColor: '#E8F1F2',
     alignItems: 'center',
     justifyContent: 'center',
