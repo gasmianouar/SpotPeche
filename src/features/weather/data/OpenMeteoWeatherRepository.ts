@@ -1,7 +1,7 @@
 import type { Coordinates } from '@/shared/domain/Coordinates';
 
 import type { Forecast, WeatherCondition } from '../domain/entities/Weather';
-import type { WeatherRepository } from '../domain/repositories/WeatherRepository';
+import type { DayByDayForecastRepository, WeatherRepository } from '../domain/repositories/WeatherRepository';
 
 /**
  * Source météo : Open-Meteo (https://open-meteo.com).
@@ -44,11 +44,19 @@ export interface OpenMeteoResponse {
   };
 }
 
-export class OpenMeteoWeatherRepository implements WeatherRepository {
+export class OpenMeteoWeatherRepository implements WeatherRepository, DayByDayForecastRepository {
   /** `fetch` est injecté pour pouvoir le remplacer par un faux dans les tests. */
   constructor(private readonly fetchFn: typeof fetch = fetch) {}
 
-  async getForecast({ latitude, longitude }: Coordinates): Promise<Forecast> {
+  async getForecast(coordinates: Coordinates): Promise<Forecast> {
+    return mapOpenMeteoResponse(await this.fetchForecast(coordinates, 6));
+  }
+
+  async getDayByDayForecast(coordinates: Coordinates, days: number): Promise<Forecast> {
+    return mapOpenMeteoResponse(await this.fetchForecast(coordinates, days), { wholeDays: true });
+  }
+
+  private async fetchForecast({ latitude, longitude }: Coordinates, days: number): Promise<OpenMeteoResponse> {
     const params = new URLSearchParams({
       latitude: latitude.toFixed(4),
       longitude: longitude.toFixed(4),
@@ -57,22 +65,24 @@ export class OpenMeteoWeatherRepository implements WeatherRepository {
       hourly: 'temperature_2m,weather_code,pressure_msl,wind_speed_10m',
       daily: 'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset',
       timezone: 'auto', // heures dans le fuseau du lieu
-      forecast_days: '6',
+      forecast_days: String(days),
     });
 
     const response = await this.fetchFn(`${BASE_URL}?${params.toString()}`);
     if (!response.ok) {
       throw new Error(`Open-Meteo a répondu ${response.status}`);
     }
-    return mapOpenMeteoResponse((await response.json()) as OpenMeteoResponse);
+    return (await response.json()) as OpenMeteoResponse;
   }
 }
 
 /** MAPPER : JSON de l'API → entités du domaine. Fonction pure, testée. */
-export function mapOpenMeteoResponse(dto: OpenMeteoResponse): Forecast {
-  // Première heure de la liste = heure actuelle (on tronque « 14:15 » en « 14:00 »).
+export function mapOpenMeteoResponse(dto: OpenMeteoResponse, options: { wholeDays?: boolean } = {}): Forecast {
+  // Première heure de la liste = heure actuelle (on tronque « 14:15 » en « 14:00 »),
+  // ou minuit aujourd'hui pour des journées entières.
   const currentHour = dto.current.time.slice(0, 13) + ':00';
-  const start = Math.max(0, dto.hourly.time.indexOf(currentHour));
+  const start = options.wholeDays ? 0 : Math.max(0, dto.hourly.time.indexOf(currentHour));
+  const count = options.wholeDays ? dto.hourly.time.length : HOURS_SHOWN;
 
   return {
     current: {
@@ -84,7 +94,7 @@ export function mapOpenMeteoResponse(dto: OpenMeteoResponse): Forecast {
       pressure: dto.current.pressure_msl,
       humidity: dto.current.relative_humidity_2m,
     },
-    hourly: dto.hourly.time.slice(start, start + HOURS_SHOWN).map((localTime, i) => ({
+    hourly: dto.hourly.time.slice(start, start + count).map((localTime, i) => ({
       localTime,
       temperature: dto.hourly.temperature_2m[start + i],
       condition: conditionFromWmoCode(dto.hourly.weather_code[start + i]),

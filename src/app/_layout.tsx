@@ -40,6 +40,8 @@ export default function RootLayout() {
             <Stack.Screen name="mes-prises" />
             <Stack.Screen name="a-propos" />
             <Stack.Screen name="nouveau-spot" />
+            <Stack.Screen name="reconnaissance" />
+            <Stack.Screen name="activite-poissons" />
             <Stack.Screen name="spot/[id]" />
             <Stack.Screen name="compte" />
           </Stack.Protected>

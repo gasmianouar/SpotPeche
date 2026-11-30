@@ -96,10 +96,13 @@ export function useHomeViewModel() {
   /** Bouton « + » : ouvre le parcours de création. */
   const createSpot = () => router.push('/nouveau-spot');
 
+  /** Bouton caméra : reconnaître un poisson en photo, directement depuis l'accueil. */
+  const recognizeFish = () => router.push('/reconnaissance');
+
   /** Toucher un marqueur ouvre la fiche du spot. */
   const openSpot = (mapSpot: MapSpot) => router.push({ pathname: '/spot/[id]', params: { id: mapSpot.spot.id } });
 
-  return { uiState, filter, savedSpot, locateMe, openMenu, createSpot, openSpot, showAllSpots };
+  return { uiState, filter, savedSpot, locateMe, openMenu, createSpot, recognizeFish, openSpot, showAllSpots };
 }
 
 export interface SavedSpot {

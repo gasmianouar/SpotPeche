@@ -1,5 +1,6 @@
 import { DEFAULT_POSITION, type LocationService, type PlaceNameResolver } from '@/core/location/LocationService';
 
+import type { City } from '../entities/City';
 import type { Forecast, Place } from '../entities/Weather';
 import type { WeatherRepository } from '../repositories/WeatherRepository';
 import { computeFishingIndex, type FishingIndex } from '../services/fishingIndex';
@@ -42,8 +43,18 @@ export class GetLocalWeather {
       this.weatherRepository.getForecast(coordinates),
     ]);
 
+    return this.withAnalysis({ name: cityName ?? CURRENT_POSITION_NAME, coordinates, isFallback: gpsPosition === null }, forecast);
+  }
+
+  /** La météo d'une ville choisie avec la recherche (sans GPS). */
+  async executeFor(city: City): Promise<LocalWeather> {
+    const forecast = await this.weatherRepository.getForecast(city.coordinates);
+    return this.withAnalysis({ name: city.name, coordinates: city.coordinates, isFallback: false }, forecast);
+  }
+
+  private withAnalysis(place: Place, forecast: Forecast): LocalWeather {
     return {
-      place: { name: cityName ?? CURRENT_POSITION_NAME, coordinates, isFallback: gpsPosition === null },
+      place,
       forecast,
       fishingIndex: computeFishingIndex(forecast),
       moonPhase: moonPhase(this.now()).name,

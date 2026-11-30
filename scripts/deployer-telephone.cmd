@@ -1,0 +1,75 @@
+@echo off
+rem Compile Spot (JS integre, mode test sans connexion) et l'installe sur le telephone branche en USB. Tout sur D:.
+cd /d D:\Workspaces\spot
+set JAVA_HOME=D:\Android\jbr
+set ANDROID_HOME=D:\Android\Sdk
+set ANDROID_SDK_ROOT=D:\Android\Sdk
+set ANDROID_USER_HOME=D:\Android\userhome
+set ANDROID_EMULATOR_HOME=D:\Android\userhome
+set ANDROID_AVD_HOME=D:\Android\userhome\avd
+set GRADLE_USER_HOME=D:\Android\gradle
+set TEMP=D:\Android\Temp
+set TMP=D:\Android\Temp
+set JAVA_TOOL_OPTIONS=-Djava.io.tmpdir=D:\Android\Temp
+set npm_config_cache=D:\Android\npm-cache
+set __UNSAFE_EXPO_HOME_DIRECTORY=D:\Android\expo-home
+set PATH=D:\Android\jbr\bin;D:\Android\Sdk\platform-tools;%PATH%
+rem MODE TEST : sans serveur (donnees sur le telephone) et sans ecran de connexion (compte demo).
+rem Pour le serveur Supabase : remplir les 2 lignes ci-dessous et vider SKIP_LOGIN.
+set EXPO_PUBLIC_SUPABASE_URL=
+set EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+set EXPO_PUBLIC_SKIP_LOGIN=1
+set NODE_ENV=production
+if not exist .tmp mkdir .tmp
+
+rem Branche a compiler (vide = garder la branche actuelle), ex. : set BRANCH=main
+set BRANCH=
+if not "%BRANCH%"=="" (
+  echo [0/5] Recuperation de la branche %BRANCH%...
+  git fetch origin %BRANCH% || (echo ECHEC git fetch & pause & exit /b 1)
+  git checkout %BRANCH% || (echo ECHEC git checkout : fichiers modifies en conflit ? & pause & exit /b 1)
+  git pull --ff-only origin %BRANCH%
+)
+
+echo [1/5] Fermeture de l'emulateur (memoire)...
+adb emu kill >nul 2>&1
+timeout /t 5 /nobreak >nul
+
+echo [2/5] Telephone branche ?
+adb start-server >nul 2>&1
+adb devices -l
+adb -d get-state >nul 2>&1
+if errorlevel 1 (
+  echo.
+  echo AUCUN TELEPHONE : activez "Debogage USB" dans Options pour les developpeurs,
+  echo rebranchez le cable et acceptez "Autoriser le debogage USB" sur le telephone.
+  pause & exit /b 1
+)
+for /f "delims=" %%A in ('adb -d shell getprop ro.product.cpu.abi') do set ABI=%%A
+echo Processeur du telephone : %ABI%
+
+echo [3/5] Compilation de la version de production (10 a 15 min, journal : .tmp\build-release.log)...
+call npx.cmd expo prebuild --platform android --no-install > .tmp\build-release.log 2>&1 || (echo ECHEC prebuild : voir .tmp\build-release.log & pause & exit /b 1)
+cd android
+rem Libere la memoire : arrete les processus Gradle et Kotlin restes d'une compilation precedente.
+call gradlew.bat --stop >nul 2>&1
+wmic process where "name='java.exe' and commandline like '%%KotlinCompileDaemon%%'" call terminate >nul 2>&1
+timeout /t 5 /nobreak >nul
+call gradlew.bat app:assembleRelease -x lint -x test --build-cache --max-workers=2 -PreactNativeArchitectures=%ABI% >> ..\.tmp\build-release.log 2>&1
+if errorlevel 1 (cd .. & echo ECHEC de la compilation : voir .tmp\build-release.log & pause & exit /b 1)
+cd ..
+echo Compilation OK.
+
+echo [4/5] Installation sur le telephone...
+adb -d install -r android\app\build\outputs\apk\release\app-release.apk
+if errorlevel 1 (
+  echo Installation refusee : une ancienne version signee autrement est peut-etre installee.
+  echo Desinstallez Spot du telephone puis relancez ce script.
+  pause & exit /b 1
+)
+
+echo [5/5] Lancement de Spot sur le telephone...
+adb -d shell monkey -p com.gasmianouar.spotpeche -c android.intent.category.LAUNCHER 1 >nul 2>&1
+echo.
+echo TERMINE : Spot est installe et lance sur le telephone.
+pause

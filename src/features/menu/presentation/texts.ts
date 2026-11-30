@@ -29,6 +29,10 @@ export const menuTexts = defineTexts({
     'about.engine.text': 'ExecuTorch (PyTorch), licence BSD ; react-native-executorch (Software Mansion), licence MIT.',
     'about.maps.title': 'Cartes et météo',
     'about.maps.text': 'Fonds de carte © contributeurs OpenStreetMap. Prévisions météo : Open-Meteo.',
+    'about.speciesPhotos.title': 'Photos des espèces',
+    'about.speciesPhotos.text': 'Photos iNaturalist sous licence libre (CC0, CC BY ou CC BY-SA), recadrées pour l’appli. Merci à leurs auteurs :',
+    'about.baitPhotos.title': 'Photos des appâts',
+    'about.baitPhotos.text': 'Photos iNaturalist et Wikimedia Commons sous licence libre (domaine public, CC0, CC BY ou CC BY-SA), recadrées pour l’appli. Merci à leurs auteurs :',
   },
   en: {
     'tabs.home': 'Home',
@@ -58,6 +62,10 @@ export const menuTexts = defineTexts({
     'about.engine.text': 'ExecuTorch (PyTorch), BSD licence; react-native-executorch (Software Mansion), MIT licence.',
     'about.maps.title': 'Maps and weather',
     'about.maps.text': 'Map tiles © OpenStreetMap contributors. Weather forecasts: Open-Meteo.',
+    'about.speciesPhotos.title': 'Species photos',
+    'about.speciesPhotos.text': 'iNaturalist photos under free licences (CC0, CC BY or CC BY-SA), cropped for the app. Thanks to their authors:',
+    'about.baitPhotos.title': 'Bait photos',
+    'about.baitPhotos.text': 'iNaturalist and Wikimedia Commons photos under free licences (public domain, CC0, CC BY or CC BY-SA), cropped for the app. Thanks to their authors:',
   },
   ar: {
     'tabs.home': 'الرئيسية',
@@ -87,5 +95,9 @@ export const menuTexts = defineTexts({
     'about.engine.text': 'ExecuTorch (PyTorch)، رخصة BSD؛ react-native-executorch (Software Mansion)، رخصة MIT.',
     'about.maps.title': 'الخرائط والطقس',
     'about.maps.text': 'خلفيات الخرائط © مساهمو OpenStreetMap. توقّعات الطقس: Open-Meteo.',
+    'about.speciesPhotos.title': 'صور الأنواع',
+    'about.speciesPhotos.text': 'صور من iNaturalist برخص حرّة (CC0 أو CC BY أو CC BY-SA)، مقصوصة للتطبيق. شكرًا لأصحابها:',
+    'about.baitPhotos.title': 'صور الطُّعوم',
+    'about.baitPhotos.text': 'صور من iNaturalist وويكيميديا كومنز برخص حرّة (ملك عام أو CC0 أو CC BY أو CC BY-SA)، مقصوصة للتطبيق. شكرًا لأصحابها:',
   },
 });

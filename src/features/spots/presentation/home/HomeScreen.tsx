@@ -22,7 +22,7 @@ import { DEFAULT_CENTER, useHomeViewModel } from './useHomeViewModel';
  */
 export function HomeScreen() {
   const { t } = useI18n();
-  const { uiState, filter, savedSpot, locateMe, openMenu, createSpot, openSpot, showAllSpots } =
+  const { uiState, filter, savedSpot, locateMe, openMenu, createSpot, recognizeFish, openSpot, showAllSpots } =
     useHomeViewModel();
   const onlyMine = filter === 'mine';
   const isEmpty = !uiState.isLoading && !uiState.errorMessage && uiState.spots.length === 0;
@@ -36,7 +36,7 @@ export function HomeScreen() {
     // edges={['top']} : la barre d'onglets gère déjà le bas de l'écran.
     <SafeAreaView edges={['top']} style={styles.screen}>
       <StatusBar style="dark" />
-      <HomeToolbar onMenuPress={openMenu} onCreatePress={createSpot} />
+      <HomeToolbar onMenuPress={openMenu} onRecognizePress={recognizeFish} onCreatePress={createSpot} />
 
       <View style={styles.mapArea}>
         {/* La carte n'existe que quand l'onglet est affiché : au retour depuis Météo,
