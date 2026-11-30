@@ -20,6 +20,8 @@ export const menuTexts = defineTexts({
     'menu.signOutHint': 'Vos spots restent enregistrés sur ce téléphone.',
     'menu.mapsError': 'Impossible d’ouvrir Google Maps. Vérifiez qu’un navigateur ou l’app Google Maps est installé.',
     'menu.credits': 'Composants open source',
+    'menu.version': 'Version {version}',
+    'menu.versionTest': 'Version {version} (recette)',
     'about.recognition.title': 'Reconnaissance des espèces',
     'about.recognition.text':
       'Classifieur Fishial.ai (github.com/fishial/fish-identification), licence MIT. Détecteur Community Fish Detector, RF-DETR Nano (github.com/filippovarini/community-fish-detector), licence Apache 2.0. L’analyse se fait sur le téléphone : aucune photo n’est envoyée.',
@@ -53,6 +55,8 @@ export const menuTexts = defineTexts({
     'menu.signOutHint': 'Your spots stay saved on this phone.',
     'menu.mapsError': 'Couldn’t open Google Maps. Check that a browser or the Google Maps app is installed.',
     'menu.credits': 'Open source components',
+    'menu.version': 'Version {version}',
+    'menu.versionTest': 'Version {version} (test build)',
     'about.recognition.title': 'Species recognition',
     'about.recognition.text':
       'Fishial.ai classifier (github.com/fishial/fish-identification), MIT licence. Community Fish Detector, RF-DETR Nano (github.com/filippovarini/community-fish-detector), Apache 2.0 licence. Analysis runs on the phone: no photo is sent.',
@@ -86,6 +90,8 @@ export const menuTexts = defineTexts({
     'menu.signOutHint': 'تبقى أماكنك محفوظة على هذا الهاتف.',
     'menu.mapsError': 'تعذّر فتح خرائط Google. تأكّد من وجود متصفّح أو تطبيق خرائط Google.',
     'menu.credits': 'مكوّنات مفتوحة المصدر',
+    'menu.version': 'الإصدار {version}',
+    'menu.versionTest': 'الإصدار {version} (تجريبي)',
     'about.recognition.title': 'التعرّف على الأنواع',
     'about.recognition.text':
       'مصنِّف Fishial.ai (github.com/fishial/fish-identification)، رخصة MIT. كاشف Community Fish Detector، RF-DETR Nano (github.com/filippovarini/community-fish-detector)، رخصة Apache 2.0. يتمّ التحليل على الهاتف: لا تُرسَل أيّ صورة.',
