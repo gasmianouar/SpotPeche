@@ -37,9 +37,13 @@ export function HourlyActivityBars({ hourly, windows, accessibilityLabel }: Prop
         {hourly.map((h) => {
           const hour = Number(h.localTime.slice(11, 13));
           return (
-            <Text key={h.localTime} style={styles.label}>
-              {LABELLED_HOURS.includes(hour) ? `${hour}h` : ''}
-            </Text>
+            <View key={h.localTime} style={styles.labelSlot}>
+              {LABELLED_HOURS.includes(hour) && (
+                <Text style={styles.label} numberOfLines={1}>
+                  {hour}h
+                </Text>
+              )}
+            </View>
           );
         })}
       </View>
@@ -53,5 +57,7 @@ const styles = StyleSheet.create({
   bar: { borderTopLeftRadius: 4, borderTopRightRadius: 4 },
   dim: { opacity: 0.55 },
   labels: { flexDirection: 'row', gap: 3, marginTop: 4 },
-  label: { flex: 1, textAlign: 'center', fontFamily: fonts.body, fontSize: 10, color: colors.muted },
+  // L'étiquette déborde de sa colonne étroite (centrée dessus) au lieu de passer à la ligne.
+  labelSlot: { flex: 1, alignItems: 'center', overflow: 'visible' },
+  label: { width: 32, textAlign: 'center', fontFamily: fonts.body, fontSize: 11, color: colors.muted },
 });

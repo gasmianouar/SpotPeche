@@ -19,7 +19,7 @@ import { formatClock, moonPhaseKey } from './weatherFormat';
 
 /** VUE de l'écran Météo (écran 4 de la maquette). */
 export function WeatherScreen() {
-  const { uiState, refresh, city, query, setQuery, search, recentCities, selectCity, showMyPosition, openFishActivity } =
+  const { uiState, fishingIndex, refresh, city, query, setQuery, search, recentCities, selectCity, showMyPosition, openFishActivity } =
     useWeatherViewModel();
   const { t } = useI18n();
   const weather = uiState.status === 'success' ? uiState.weather : null;
@@ -92,7 +92,7 @@ export function WeatherScreen() {
             </Text>
           )}
           <CurrentWeatherCard current={weather.forecast.current} />
-          <FishingIndexCard index={weather.fishingIndex} onPress={openFishActivity} />
+          <FishingIndexCard index={fishingIndex ?? weather.fishingIndex} onPress={openFishActivity} />
           <HourlyForecastStrip hours={weather.forecast.hourly} />
 
           <View style={styles.twoColumns}>

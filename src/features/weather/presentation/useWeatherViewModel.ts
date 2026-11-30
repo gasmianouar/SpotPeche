@@ -5,6 +5,7 @@ import { useDependencies } from '@/core/di/DependenciesProvider';
 import { useI18n } from '@/core/i18n/useI18n';
 
 import type { City } from '../domain/entities/City';
+import type { FishingIndex } from '../domain/services/fishingIndex';
 import type { LocalWeather } from '../domain/usecases/GetLocalWeather';
 import { MIN_QUERY_LENGTH } from '../domain/usecases/SearchCities';
 
@@ -30,7 +31,7 @@ export const SEARCH_DELAY_MS = 350;
 
 /** VIEWMODEL de l'écran Météo. */
 export function useWeatherViewModel() {
-  const { getLocalWeather, searchCities } = useDependencies();
+  const { getLocalWeather, searchCities, getHourlyFishActivity } = useDependencies();
   const { language } = useI18n();
   const router = useRouter();
   const [uiState, setUiState] = useState<WeatherUiState>({ status: 'loading' });
@@ -41,6 +42,12 @@ export function useWeatherViewModel() {
   const [answer, setAnswer] = useState<{ query: string; cities: readonly City[] | 'error' } | null>(null);
   const [recentCities, setRecentCities] = useState<readonly City[]>([]);
   const searchId = useRef(0);
+  /**
+   * Indice du jour calculé par le MÊME modèle que l'écran « Activité des poissons »
+   * (lumière, pression, vent, ciel, lune), pour que les deux écrans affichent la même note.
+   * Tant qu'il n'est pas arrivé (ou s'il échoue), la carte garde l'indice simple de la météo.
+   */
+  const [dayIndex, setDayIndex] = useState<{ key: string; index: FishingIndex } | null>(null);
   const isSearchable = query.trim().length >= MIN_QUERY_LENGTH;
 
   // L'état de la recherche se DÉDUIT de la saisie et de la dernière réponse (pas d'état en double).
@@ -71,6 +78,35 @@ export function useWeatherViewModel() {
   useEffect(() => {
     searchCities.recent().then(setRecentCities);
   }, [searchCities]);
+
+  const place = uiState.status === 'success' ? uiState.weather.place.coordinates : null;
+  const placeKey = place ? `${place.latitude},${place.longitude}` : null;
+  useEffect(() => {
+    if (!place || !placeKey) return;
+    let cancelled = false;
+    getHourlyFishActivity
+      .execute(place)
+      .then((days) => {
+        const today = days[0]?.forecast.index;
+        if (!cancelled && today) {
+          setDayIndex({ key: placeKey, index: { score: today.score, label: today.label, reasons: [...today.reasons] } });
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+    // `place` change d'objet à chaque chargement : la clé suffit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [placeKey, getHourlyFishActivity]);
+
+  /** L'indice à afficher : celui du modèle complet pour CE lieu, sinon l'indice simple. */
+  const fishingIndex =
+    uiState.status === 'success'
+      ? dayIndex && dayIndex.key === placeKey
+        ? dayIndex.index
+        : uiState.weather.fishingIndex
+      : null;
 
   /** Recherche « à la frappe », avec un petit délai ; seule la dernière réponse compte. */
   useEffect(() => {
@@ -123,6 +159,7 @@ export function useWeatherViewModel() {
 
   return {
     uiState,
+    fishingIndex,
     refresh,
     city,
     query,
