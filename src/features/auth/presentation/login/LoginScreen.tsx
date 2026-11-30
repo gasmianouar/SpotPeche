@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { StatusBar } from 'expo-status-bar';
-import { Image, ImageBackground, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, ImageBackground, Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useI18n } from '@/core/i18n/useI18n';
@@ -27,12 +27,15 @@ export function LoginScreen() {
   const { t, language, languages } = useI18n();
   const choose = useLanguageChooser();
   const isBusy = uiState.loadingProvider !== null;
+  // Photo : 404 px sur un grand écran (maquette), moins sur un petit pour que tout tienne sans défiler.
+  const { height } = useWindowDimensions();
+  const heroHeight = Math.round(Math.min(404, Math.max(240, height * 0.4)));
 
   return (
     <View style={styles.screen}>
       <StatusBar style="light" />
       <ScrollView contentContainerStyle={styles.scroll} bounces={false}>
-        <ImageBackground source={HERO} resizeMode="cover" style={styles.hero}>
+        <ImageBackground source={HERO} resizeMode="cover" style={[styles.hero, { height: heroHeight }]}>
           <SafeAreaView edges={['top']} style={styles.heroInner}>
             <View style={styles.brandRow}>
               <View style={styles.logo}>
@@ -105,8 +108,8 @@ export function LoginScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.surface },
   scroll: { flexGrow: 1 },
-  hero: { height: 404, backgroundColor: colors.night },
-  heroInner: { flex: 1, paddingHorizontal: spacing.xl, paddingBottom: 28 },
+  hero: { backgroundColor: colors.night },
+  heroInner: { flex: 1, paddingHorizontal: spacing.xl, paddingBottom: spacing.xl },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: spacing.lg },
   logo: {
     width: 40,
@@ -119,9 +122,9 @@ const styles = StyleSheet.create({
   brand: { fontFamily: fonts.displayBold, fontSize: 26, letterSpacing: -0.5, color: colors.surface },
   promise: { marginTop: 'auto', gap: spacing.sm },
   // textAlign 'left' : en arabe, l'app passe en droite-à-gauche et ce « left » devient la droite.
-  title: { fontFamily: fonts.display, fontSize: 28, lineHeight: 34, letterSpacing: -0.3, color: colors.surface, textAlign: 'left' },
+  title: { fontFamily: fonts.display, fontSize: 26, lineHeight: 32, letterSpacing: -0.3, color: colors.surface, textAlign: 'left' },
   subtitle: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: '#E3EEEF', textAlign: 'left' },
-  panel: { flex: 1, backgroundColor: colors.surface, paddingHorizontal: spacing.xl, paddingTop: spacing.xl, gap: spacing.md },
+  panel: { flex: 1, backgroundColor: colors.surface, paddingHorizontal: spacing.xl, paddingTop: spacing.lg, gap: spacing.md },
   panelTitle: { fontFamily: fonts.display, fontSize: 19, color: colors.ink, marginBottom: spacing.xs, textAlign: 'left' },
   googleLogo: { width: 20, height: 20 },
   error: {
@@ -135,5 +138,5 @@ const styles = StyleSheet.create({
     padding: spacing.sm,
   },
   legal: { fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: colors.muted, textAlign: 'center', marginTop: spacing.xs },
-  footer: { marginTop: 'auto', paddingTop: spacing.lg, paddingBottom: spacing.lg },
+  footer: { marginTop: 'auto', paddingTop: spacing.sm, paddingBottom: spacing.md },
 });
