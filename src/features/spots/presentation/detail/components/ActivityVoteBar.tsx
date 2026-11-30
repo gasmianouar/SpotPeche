@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useI18n } from '@/core/i18n/useI18n';
@@ -14,7 +13,7 @@ interface Props {
   onVote: (activity: FishActivity) => void;
 }
 
-/** « Ça mord ? » : trois petits boutons à icône + nombre d'avis. Un seul avis par personne. */
+/** « Ça mord ? » : trois petites pastilles emoji + nombre d'avis. Un seul avis par personne. */
 export function ActivityVoteBar({ votes, myVote, onVote }: Props) {
   const { t } = useI18n();
   return (
@@ -33,7 +32,7 @@ export function ActivityVoteBar({ votes, myVote, onVote }: Props) {
             onPress={() => onVote(activity)}
             style={[styles.pill, selected && styles.pillSelected]}
           >
-            <Ionicons name={option.icon} size={18} color={selected ? colors.primary : option.color} />
+            <Text style={styles.emoji}>{option.emoji}</Text>
             <Text style={[styles.count, selected && styles.countSelected]}>{count}</Text>
           </Pressable>
         );
@@ -66,6 +65,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   pillSelected: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
+  emoji: { fontSize: 16, lineHeight: 20 },
   count: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.muted },
   countSelected: { color: colors.primary },
 });

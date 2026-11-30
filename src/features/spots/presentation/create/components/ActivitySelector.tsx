@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useI18n } from '@/core/i18n/useI18n';
@@ -30,7 +29,7 @@ export function ActivitySelector({ value, onChange }: Props) {
               onPress={() => onChange(option.value)}
               style={[styles.option, selected && styles.optionSelected]}
             >
-              <Ionicons name={option.icon} size={28} color={selected ? colors.primary : option.color} />
+              <Text style={styles.emoji}>{option.emoji}</Text>
               <Text style={styles.label}>{t(option.label)}</Text>
             </Pressable>
           );
@@ -46,7 +45,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8 },
   option: {
     flex: 1,
-    minHeight: 84,
+    minHeight: 72,
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
@@ -56,5 +55,7 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   optionSelected: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
+  // Emoji plus petit qu'avant (32 → 24).
+  emoji: { fontSize: 24, lineHeight: 30 },
   label: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink, textAlign: 'center' },
 });
