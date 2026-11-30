@@ -3,16 +3,17 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 
 import type { TranslationKey } from '@/core/i18n/translations';
 import { useI18n } from '@/core/i18n/useI18n';
-import { colors, fonts, radius, spacing } from '@/core/theme/tokens';
+import { cardBorder, colors, fonts, radius, spacing } from '@/core/theme/tokens';
 import { FREE_DAILY_LIMITS } from '@/features/freeQuota/domain/FreeQuota';
 
 import type { ActivityLevel, FishingForecast } from '../../domain/entities/FishingForecast';
 import { clock } from '../../domain/services/localFishActivityModel';
 
-const LEVELS: Record<ActivityLevel, { emoji: string; label: TranslationKey; color: string }> = {
-  good: { emoji: '🤩', label: 'forecast.level.good', color: colors.mine },
-  medium: { emoji: '😐', label: 'forecast.level.medium', color: colors.accent },
-  none: { emoji: '😴', label: 'forecast.level.none', color: '#A9B7B9' },
+type IconName = keyof typeof Ionicons.glyphMap;
+const LEVELS: Record<ActivityLevel, { icon: IconName; label: TranslationKey; color: string }> = {
+  good: { icon: 'trending-up', label: 'forecast.level.good', color: colors.mine },
+  medium: { icon: 'remove', label: 'forecast.level.medium', color: colors.accent },
+  none: { icon: 'trending-down', label: 'forecast.level.none', color: '#A9B7B9' },
 };
 
 const CONFIDENCE: Record<FishingForecast['confidence'], TranslationKey> = {
@@ -27,7 +28,7 @@ interface Props {
   isAnalyzing: boolean;
 }
 
-/** « Activité des poissons » heure par heure : emoji + barre, meilleur moment, et qui a calculé. */
+/** « Activité des poissons » heure par heure : icône + barre, meilleur moment, et qui a calculé. */
 export function FishActivityChart({ forecast, isAnalyzing }: Props) {
   const { t } = useI18n();
   const best = forecast.bestWindow;
@@ -46,7 +47,7 @@ export function FishActivityChart({ forecast, isAnalyzing }: Props) {
           const inBest = !!best && hour.localTime >= best.start && hour.localTime < best.end;
           return (
             <View key={hour.localTime} style={styles.item} accessibilityLabel={t('forecast.activity.hourA11y', { hour: clock(hour.localTime), level: t(look.label) })}>
-              <Text style={styles.emoji}>{look.emoji}</Text>
+              <Ionicons name={look.icon} size={16} color={look.color} />
               <View style={styles.track}>
                 <View style={[styles.bar, { height: Math.max(4, (hour.score / 100) * BAR_MAX), backgroundColor: look.color }]} />
               </View>
@@ -99,15 +100,14 @@ export function FishActivityChart({ forecast, isAnalyzing }: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, paddingVertical: 10, paddingHorizontal: 14, gap: spacing.sm },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, ...cardBorder, paddingVertical: 10, paddingHorizontal: 14, gap: spacing.sm },
   header: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   title: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink },
   caption: { fontFamily: fonts.body, fontSize: 12, color: colors.muted },
   bars: { gap: 4, alignItems: 'flex-end' },
   item: { width: 36, alignItems: 'center', gap: 4 },
-  emoji: { fontSize: 15, lineHeight: 18 },
   track: { height: BAR_MAX, justifyContent: 'flex-end' },
-  bar: { width: 18, borderTopLeftRadius: 6, borderTopRightRadius: 6, borderBottomLeftRadius: 3, borderBottomRightRadius: 3 },
+  bar: { width: 18, borderTopLeftRadius: radius.xs, borderTopRightRadius: radius.xs },
   hour: { fontFamily: fonts.bodySemiBold, fontSize: 11, color: colors.muted },
   hourBest: { color: colors.mine, fontFamily: fonts.bodyBold },
   best: { fontFamily: fonts.body, fontSize: 13, color: colors.ink },

@@ -3,7 +3,7 @@ import { memo } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useI18n } from '@/core/i18n/useI18n';
-import { colors, fonts, spacing, touchTarget } from '@/core/theme/tokens';
+import { colors, fonts, radius, spacing, touchTarget } from '@/core/theme/tokens';
 import { Avatar } from '@/shared/ui/Avatar';
 
 import { REACTION_EMOJIS, type ReactionEmoji } from '../../../domain/entities/SpotMessage';
@@ -130,13 +130,13 @@ const styles = StyleSheet.create({
   column: { flexShrink: 1, maxWidth: 300, gap: 4, alignItems: 'flex-start' },
   columnMine: { alignItems: 'flex-end' },
   author: { fontFamily: fonts.body, fontSize: 12, color: colors.muted, paddingLeft: 12 },
-  photo: { width: 220, maxWidth: '100%', height: 160, borderRadius: 18, backgroundColor: colors.border },
+  photo: { width: 220, maxWidth: '100%', height: 160, borderRadius: radius.md, backgroundColor: colors.border },
   bubbleWrap: { position: 'relative', maxWidth: '100%' },
   bubbleWrapReacted: { marginBottom: 10 },
-  bubble: { paddingVertical: 10, paddingHorizontal: 14, borderRadius: 18 },
+  bubble: { paddingVertical: 10, paddingHorizontal: 14, borderRadius: radius.md },
   bubbleOther: { backgroundColor: colors.surface },
   bubbleMine: { backgroundColor: colors.primary },
-  quote: { marginBottom: 6, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 10, backgroundColor: colors.ground },
+  quote: { marginBottom: 6, paddingVertical: 6, paddingHorizontal: 10, borderRadius: radius.sm, backgroundColor: colors.ground },
   quoteMine: { backgroundColor: 'rgba(255,255,255,0.18)' },
   quoteText: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: colors.muted },
   text: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.ink },
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
     bottom: -12,
     minHeight: 22,
     paddingHorizontal: 6,
-    borderRadius: 11,
+    borderRadius: radius.sm,
     backgroundColor: colors.surface,
     justifyContent: 'center',
     shadowColor: '#10282C',
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
     gap: 2,
     padding: 4,
-    borderRadius: 26,
+    borderRadius: radius.lg,
     backgroundColor: colors.surface,
     shadowColor: '#10282C',
     shadowOpacity: 0.18,
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   pickerMine: { alignSelf: 'flex-end' },
-  emoji: { width: touchTarget, height: touchTarget, borderRadius: touchTarget / 2, alignItems: 'center', justifyContent: 'center' },
+  emoji: { width: touchTarget, height: touchTarget, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   emojiSelected: { backgroundColor: colors.primarySoft },
   emojiText: { fontSize: 24 },
 });

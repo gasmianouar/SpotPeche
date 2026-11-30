@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useI18n } from '@/core/i18n/useI18n';
 import type { TranslationKey } from '@/core/i18n/translations';
-import { colors, fonts, radius, spacing } from '@/core/theme/tokens';
+import { cardBorder, colors, fonts, radius, spacing } from '@/core/theme/tokens';
 
 import type { SpotVisibility } from '../../../domain/entities/Spot';
 
@@ -46,7 +46,7 @@ export function VisibilitySelector({ value, onChange }: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, ...cardBorder, padding: spacing.lg, gap: spacing.sm },
   title: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink, marginBottom: spacing.xs },
   option: {
     minHeight: 64,

@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
   close: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: radius.md,
     backgroundColor: 'rgba(255,255,255,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -70,8 +70,8 @@ const styles = StyleSheet.create({
   photo: { flex: 1, width: '100%' },
   panel: {
     backgroundColor: colors.surface,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
     paddingTop: spacing.lg,
     paddingHorizontal: spacing.lg,
     gap: 10,

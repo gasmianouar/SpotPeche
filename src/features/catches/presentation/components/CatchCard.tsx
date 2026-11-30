@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useI18n } from '@/core/i18n/useI18n';
-import { colors, fonts, radius, spacing } from '@/core/theme/tokens';
+import { cardBorder, colors, fonts, radius, spacing } from '@/core/theme/tokens';
 
 import type { Catch } from '../../domain/entities/Catch';
 import { formatCatchShortDate } from '../catchFormat';
@@ -40,7 +40,7 @@ export function CatchCard({ item, onPress }: { item: Catch; onPress: () => void 
 }
 
 const styles = StyleSheet.create({
-  card: { flex: 1, backgroundColor: colors.surface, borderRadius: radius.lg, overflow: 'hidden', paddingBottom: 10, gap: 8 },
+  card: { flex: 1, backgroundColor: colors.surface, borderRadius: radius.lg, ...cardBorder, overflow: 'hidden', paddingBottom: 10, gap: 8 },
   pressed: { opacity: 0.85 },
   photoBox: { height: 128, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   photo: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
     bottom: spacing.sm,
     paddingHorizontal: spacing.sm,
     paddingVertical: 3,
-    borderRadius: 10,
+    borderRadius: radius.xs,
     overflow: 'hidden',
     backgroundColor: 'rgba(8,26,29,0.72)',
     color: colors.surface,

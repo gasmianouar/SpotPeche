@@ -2,6 +2,7 @@ import { defineTexts } from '@/core/i18n/defineTexts';
 
 export const authTexts = defineTexts({
   fr: {
+    'login.signIn': 'Connexion',
     'login.title': 'Vos coins de pêche, partagés entre passionnés.',
     'login.subtitle': 'Repérez les spots autour de vous, enregistrez les vôtres et consultez la météo avant de partir.',
     'login.continueFacebook': 'Continuer avec Facebook',
@@ -12,6 +13,7 @@ export const authTexts = defineTexts({
     'login.language': 'Langue',
   },
   en: {
+    'login.signIn': 'Sign in',
     'login.title': 'Your fishing spots, shared between enthusiasts.',
     'login.subtitle': 'Find spots around you, save your own and check the weather before you go.',
     'login.continueFacebook': 'Continue with Facebook',
@@ -22,6 +24,7 @@ export const authTexts = defineTexts({
     'login.language': 'Language',
   },
   ar: {
+    'login.signIn': 'تسجيل الدخول',
     'login.title': 'أماكن صيدك، يتشاركها عشّاق الصيد.',
     'login.subtitle': 'اكتشف أماكن الصيد من حولك، واحفظ أماكنك، وتحقّق من الطقس قبل الخروج.',
     'login.continueFacebook': 'المتابعة باستخدام فيسبوك',

@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
   box: {
     width: 26,
     height: 26,
-    borderRadius: 7,
+    borderRadius: radius.xs,
     borderWidth: 2,
     borderColor: '#6A7D80',
     backgroundColor: colors.surface,

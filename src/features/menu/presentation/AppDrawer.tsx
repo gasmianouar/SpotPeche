@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { getAppInfo } from '@/core/appInfo';
 import { useI18n } from '@/core/i18n/useI18n';
 import { PROVIDER_NAMES } from '@/features/auth/domain/entities/User';
 import { colors, fonts, radius, spacing } from '@/core/theme/tokens';
@@ -11,6 +12,7 @@ import { MENU_ITEMS, type MenuItem } from './menuItems';
 import { useDrawerViewModel } from './useDrawerViewModel';
 
 const DRAWER_WIDTH = 304;
+const APP_INFO = getAppInfo();
 const ANIMATION_MS = 220;
 
 /**
@@ -78,6 +80,11 @@ export function AppDrawer() {
           <Text style={[styles.rowLabel, styles.signOutLabel]}>{t('menu.signOut')}</Text>
         </Pressable>
 
+        {/* Version de l'appli, juste sous « Se déconnecter » (utile pour signaler un problème). */}
+        <Text style={styles.version}>
+          {t(APP_INFO.isTestBuild ? 'menu.versionTest' : 'menu.version', { version: APP_INFO.version })}
+        </Text>
+
         {/* Mention des licences, discrète : obligation des licences MIT et Apache 2.0 des modèles embarqués. */}
         <Pressable
           accessibilityRole="link"
@@ -131,8 +138,8 @@ const styles = StyleSheet.create({
     left: 0,
     width: DRAWER_WIDTH,
     backgroundColor: colors.surface,
-    borderTopRightRadius: 24,
-    borderBottomRightRadius: 24,
+    borderTopRightRadius: radius.xl,
+    borderBottomRightRadius: radius.xl,
     overflow: 'hidden',
   },
   header: { backgroundColor: colors.night, paddingHorizontal: 20, paddingBottom: 20, gap: 6 },
@@ -167,6 +174,7 @@ const styles = StyleSheet.create({
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginVertical: spacing.sm, marginHorizontal: spacing.md },
   signOut: { marginHorizontal: spacing.md, marginTop: spacing.sm },
   signOutLabel: { fontFamily: fonts.bodySemiBold, color: '#B42318' },
+  version: { marginHorizontal: spacing.xl, marginTop: spacing.xs, fontFamily: fonts.body, fontSize: 12, color: colors.muted, textAlign: 'left' },
   credits: { alignSelf: 'flex-start', marginHorizontal: spacing.xl, marginTop: spacing.xs },
   creditsLabel: { fontFamily: fonts.body, fontSize: 12, color: colors.muted },
 });

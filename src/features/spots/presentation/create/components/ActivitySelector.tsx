@@ -1,11 +1,10 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useI18n } from '@/core/i18n/useI18n';
-import { colors, fonts, radius } from '@/core/theme/tokens';
+import { cardBorder, colors, fonts, radius } from '@/core/theme/tokens';
 
 import type { FishActivity } from '../../../domain/entities/Spot';
 import { ACTIVITY_OPTIONS } from '../../activityLabels';
-
 
 interface Props {
   value: FishActivity | null;
@@ -41,12 +40,12 @@ export function ActivitySelector({ value, onChange }: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: 16, gap: 12 },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, ...cardBorder, padding: 16, gap: 12 },
   title: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
   row: { flexDirection: 'row', gap: 8 },
   option: {
     flex: 1,
-    minHeight: 84,
+    minHeight: 72,
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
@@ -56,6 +55,7 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   optionSelected: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
-  emoji: { fontSize: 32, lineHeight: 38 },
+  // Emoji plus petit qu'avant (32 → 24).
+  emoji: { fontSize: 24, lineHeight: 30 },
   label: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink, textAlign: 'center' },
 });

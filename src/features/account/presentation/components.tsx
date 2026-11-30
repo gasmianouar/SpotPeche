@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fonts, radius, spacing } from '@/core/theme/tokens';
+import { cardBorder, colors, fonts, radius, spacing } from '@/core/theme/tokens';
 
 /** Carte blanche avec un titre de section (réglages). */
 export function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -61,7 +61,7 @@ export const settingsStyles = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
-  section: { backgroundColor: colors.surface, borderRadius: radius.lg, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.sm },
+  section: { backgroundColor: colors.surface, borderRadius: radius.lg, ...cardBorder, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.sm },
   sectionTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink, textAlign: 'left' },
   radio: {
     minHeight: 60,

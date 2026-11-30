@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { StatusBar } from 'expo-status-bar';
-import { ImageBackground, Platform, StyleSheet, Text, View } from 'react-native';
+import { Image, ImageBackground, Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useI18n } from '@/core/i18n/useI18n';
@@ -11,12 +11,15 @@ import { LanguagePicker } from './components/LanguagePicker';
 import { SocialSignInButton } from './components/SocialSignInButton';
 import { useLoginViewModel } from './useLoginViewModel';
 
-const SEA_BACKGROUND = require('../../../../../assets/login-sea.jpg');
+// Photo de mer avec son dégradé sombre déjà intégré (le titre reste lisible sans librairie de dégradé).
+const HERO = require('../../../../../assets/login-hero.jpg');
+const GOOGLE_G = require('../../../../../assets/brand/google-g.png');
 
 /**
- * VUE de l'écran de connexion (écran 1 de la maquette).
- * - Fond : la mer au coucher du soleil.
- * - En haut : le logo et l'accroche. Au milieu : la connexion. En bas : la langue.
+ * VUE de l'écran de connexion (écran 1 de la maquette, version pro).
+ * - En haut : la photo, le logo, l'accroche.
+ * - En dessous, sur fond blanc : « Connexion » et les boutons Google, Apple, Facebook.
+ * - En bas : la langue, discrète.
  * Elle lit uiState et appelle signIn : aucune logique métier ici.
  */
 export function LoginScreen() {
@@ -24,33 +27,46 @@ export function LoginScreen() {
   const { t, language, languages } = useI18n();
   const choose = useLanguageChooser();
   const isBusy = uiState.loadingProvider !== null;
+  // Photo : 404 px sur un grand écran (maquette), moins sur un petit pour que tout tienne sans défiler.
+  const { height } = useWindowDimensions();
+  const heroHeight = Math.round(Math.min(404, Math.max(240, height * 0.4)));
 
   return (
-    <ImageBackground source={SEA_BACKGROUND} resizeMode="cover" style={styles.background}>
+    <View style={styles.screen}>
       <StatusBar style="light" />
-      <SafeAreaView style={styles.screen}>
-        <View style={styles.hero}>
-          <View style={styles.brandRow}>
-            <View style={styles.logo}>
-              <Ionicons name="location-outline" size={28} color={colors.night} />
+      <ScrollView contentContainerStyle={styles.scroll} bounces={false}>
+        <ImageBackground source={HERO} resizeMode="cover" style={[styles.hero, { height: heroHeight }]}>
+          <SafeAreaView edges={['top']} style={styles.heroInner}>
+            <View style={styles.brandRow}>
+              <View style={styles.logo}>
+                <Ionicons name="location-outline" size={22} color={colors.night} />
+              </View>
+              <Text style={styles.brand}>Spot</Text>
             </View>
-            <Text style={styles.brand}>Spot</Text>
-          </View>
-          <Text accessibilityRole="header" style={styles.title}>
-            {t('login.title')}
-          </Text>
-          <Text style={styles.subtitle}>{t('login.subtitle')}</Text>
-        </View>
+            <View style={styles.promise}>
+              <Text accessibilityRole="header" style={styles.title}>
+                {t('login.title')}
+              </Text>
+              <Text style={styles.subtitle}>{t('login.subtitle')}</Text>
+            </View>
+          </SafeAreaView>
+        </ImageBackground>
 
-        {/* La connexion, presque au milieu de l'écran. */}
-        <View style={styles.actions}>
+        <SafeAreaView edges={['bottom']} style={styles.panel}>
+          <Text accessibilityRole="header" style={styles.panelTitle}>
+            {t('login.signIn')}
+          </Text>
+
+          {/* Google : bouton clair avec le « G » officiel, comme le demande Google. */}
           <SocialSignInButton
-            label={t('login.continueFacebook')}
-            icon="logo-facebook"
-            backgroundColor={colors.facebook}
-            loading={uiState.loadingProvider === 'facebook'}
+            label={t('login.continueGoogle')}
+            logo={<Image source={GOOGLE_G} style={styles.googleLogo} accessibilityIgnoresInvertColors />}
+            backgroundColor={colors.surface}
+            foregroundColor={colors.googleText}
+            borderColor={colors.borderStrong}
+            loading={uiState.loadingProvider === 'google'}
             disabled={isBusy}
-            onPress={() => signIn('facebook')}
+            onPress={() => signIn('google')}
           />
           {/* Apple impose « Se connecter avec Apple » sur iOS quand on propose Facebook. */}
           {Platform.OS === 'ios' && (
@@ -63,64 +79,64 @@ export function LoginScreen() {
               onPress={() => signIn('apple')}
             />
           )}
-          {/* Google : sur Android et iOS. Bouton clair, comme le demande Google pour son logo. */}
           <SocialSignInButton
-            label={t('login.continueGoogle')}
-            icon="logo-google"
-            backgroundColor={colors.surface}
-            foregroundColor={colors.googleText}
-            borderColor={colors.googleBorder}
-            loading={uiState.loadingProvider === 'google'}
+            label={t('login.continueFacebook')}
+            icon="logo-facebook"
+            backgroundColor={colors.facebook}
+            loading={uiState.loadingProvider === 'facebook'}
             disabled={isBusy}
-            onPress={() => signIn('google')}
+            onPress={() => signIn('facebook')}
           />
+
           {uiState.errorKey && (
             <Text accessibilityRole="alert" style={styles.error}>
               {t(uiState.errorKey)}
             </Text>
           )}
-        </View>
 
-        <View style={styles.footer}>
           <Text style={styles.legal}>{t('login.legal')}</Text>
-          <LanguagePicker label={t('login.language')} languages={languages} selected={language} onSelect={choose} />
-        </View>
-      </SafeAreaView>
-    </ImageBackground>
+
+          <View style={styles.footer}>
+            <LanguagePicker label={t('login.language')} languages={languages} selected={language} onSelect={choose} />
+          </View>
+        </SafeAreaView>
+      </ScrollView>
+    </View>
   );
 }
 
-const textShadow = { textShadowColor: 'rgba(0,0,0,0.35)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 };
-
 const styles = StyleSheet.create({
-  background: { flex: 1, backgroundColor: colors.night },
-  screen: { flex: 1 },
-  hero: { paddingTop: spacing.xxl, paddingHorizontal: spacing.xxl, gap: spacing.md },
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  screen: { flex: 1, backgroundColor: colors.surface },
+  scroll: { flexGrow: 1 },
+  hero: { backgroundColor: colors.night },
+  heroInner: { flex: 1, paddingHorizontal: spacing.xl, paddingBottom: spacing.xl },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: spacing.lg },
   logo: {
-    width: 52,
-    height: 52,
-    borderRadius: radius.lg,
+    width: 40,
+    height: 40,
+    borderRadius: radius.md,
     backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  brand: { fontFamily: fonts.displayBold, fontSize: 44, color: colors.surface, letterSpacing: -1 },
+  brand: { fontFamily: fonts.displayBold, fontSize: 26, letterSpacing: -0.5, color: colors.surface },
+  promise: { marginTop: 'auto', gap: spacing.sm },
   // textAlign 'left' : en arabe, l'app passe en droite-à-gauche et ce « left » devient la droite.
-  title: { fontFamily: fonts.display, fontSize: 28, lineHeight: 34, color: colors.surface, textAlign: 'left', ...textShadow },
-  subtitle: { fontFamily: fonts.body, fontSize: 16, lineHeight: 24, color: '#DCEBEC', textAlign: 'left', ...textShadow },
-  // flex: 1 + centré : le bouton se place au milieu de la place libre, donc presque au milieu de l'écran.
-  actions: { flex: 1, justifyContent: 'center', paddingHorizontal: spacing.xl, gap: spacing.md },
+  title: { fontFamily: fonts.display, fontSize: 26, lineHeight: 32, letterSpacing: -0.3, color: colors.surface, textAlign: 'left' },
+  subtitle: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: '#E3EEEF', textAlign: 'left' },
+  panel: { flex: 1, backgroundColor: colors.surface, paddingHorizontal: spacing.xl, paddingTop: spacing.lg, gap: spacing.md },
+  panelTitle: { fontFamily: fonts.display, fontSize: 19, color: colors.ink, marginBottom: spacing.xs, textAlign: 'left' },
+  googleLogo: { width: 20, height: 20 },
   error: {
     fontFamily: fonts.bodyMedium,
     fontSize: 14,
-    color: '#FFD3CC',
+    color: colors.danger,
     textAlign: 'center',
-    backgroundColor: 'rgba(8,26,29,0.6)',
-    borderRadius: radius.sm,
+    backgroundColor: colors.dangerSoft,
+    borderRadius: radius.md,
     overflow: 'hidden',
     padding: spacing.sm,
   },
-  footer: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xl, gap: spacing.md },
-  legal: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: colors.surface, textAlign: 'center', ...textShadow },
+  legal: { fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: colors.muted, textAlign: 'center', marginTop: spacing.xs },
+  footer: { marginTop: 'auto', paddingTop: spacing.sm, paddingBottom: spacing.md },
 });

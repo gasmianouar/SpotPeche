@@ -4,7 +4,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useI18n } from '@/core/i18n/useI18n';
-import { colors, fonts, radius, spacing } from '@/core/theme/tokens';
+import { cardBorder, colors, fonts, radius, spacing } from '@/core/theme/tokens';
 import { moonPhase } from '@/features/weather/domain/services/moonPhase';
 import { formatClock, moonPhaseKey } from '@/features/weather/presentation/weatherFormat';
 import { IconButton } from '@/shared/ui/IconButton';
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
   retryLabel: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.surface },
   content: { padding: spacing.lg, paddingTop: spacing.md, gap: 10 },
   twoColumns: { flexDirection: 'row', gap: 10 },
-  smallCard: { flex: 1, backgroundColor: colors.surface, borderRadius: radius.lg, paddingVertical: 10, paddingHorizontal: 14, gap: 2 },
+  smallCard: { flex: 1, backgroundColor: colors.surface, borderRadius: radius.lg, ...cardBorder, paddingVertical: 10, paddingHorizontal: 14, gap: 2 },
   smallLabel: { fontFamily: fonts.body, fontSize: 12, color: colors.muted },
   smallValue: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink },
   credit: { fontFamily: fonts.body, fontSize: 11, color: colors.muted, textAlign: 'center' },

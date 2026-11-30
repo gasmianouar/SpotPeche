@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { TranslationKey } from '@/core/i18n/translations';
 import { useI18n } from '@/core/i18n/useI18n';
-import { colors, fonts, radius, spacing } from '@/core/theme/tokens';
+import { cardBorder, colors, fonts, radius, spacing } from '@/core/theme/tokens';
 import {
   conditionKey,
   formatClock,
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
     minHeight: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.pill,
+    borderRadius: radius.md,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
@@ -256,10 +256,10 @@ const styles = StyleSheet.create({
   tabOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   tabText: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink },
   tabTextOn: { color: colors.surface },
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, ...cardBorder, padding: spacing.lg, gap: spacing.md },
   cardTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
   summary: { flexDirection: 'row', alignItems: 'center' },
-  badge: { width: 60, height: 60, borderRadius: 30, backgroundColor: '#FBEBD3', alignItems: 'center', justifyContent: 'center' },
+  badge: { width: 60, height: 60, borderRadius: radius.lg, backgroundColor: '#FBEBD3', alignItems: 'center', justifyContent: 'center' },
   badgeText: { fontFamily: fonts.displayBold, fontSize: 20, color: '#8A4B06' },
   summaryTexts: { flex: 1, gap: 2 },
   verdict: { fontFamily: fonts.displayBold, fontSize: 17, color: colors.ink },
@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   rowTexts: { flex: 1 },
   rowTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
-  pill: { overflow: 'hidden', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4, fontFamily: fonts.bodyBold, fontSize: 12 },
+  pill: { overflow: 'hidden', borderRadius: radius.xs, paddingHorizontal: 10, paddingVertical: 4, fontFamily: fonts.bodyBold, fontSize: 12 },
   pillGood: { backgroundColor: '#E3F2E8', color: colors.mine },
   pillMedium: { backgroundColor: '#FBEBD3', color: '#8A4B06' },
   effect: { flexDirection: 'row', alignItems: 'center', gap: 4 },

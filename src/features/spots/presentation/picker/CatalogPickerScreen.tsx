@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
   habitat: {
     minHeight: 40,
     paddingHorizontal: spacing.lg,
-    borderRadius: radius.pill,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
@@ -202,12 +202,13 @@ const styles = StyleSheet.create({
     gap: 4,
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
-    borderWidth: 2,
-    borderColor: 'transparent',
+    borderWidth: 1,
+    borderColor: colors.border,
   },
-  cardSelected: { borderColor: colors.primary },
+  // Sélection : bordure de 2 px, le padding baisse d'1 px pour que le contenu ne bouge pas.
+  cardSelected: { borderColor: colors.primary, borderWidth: 2, padding: 5 },
   cardLocked: { borderColor: colors.border },
-  art: { height: 92, borderRadius: 12, backgroundColor: '#E8F1F2', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  art: { height: 92, borderRadius: radius.md, backgroundColor: '#E8F1F2', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   artImage: { width: 120, height: 60 },
   check: {
     position: 'absolute',

@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useI18n } from '@/core/i18n/useI18n';
-import { colors, fonts, spacing } from '@/core/theme/tokens';
+import { colors, fonts, radius, spacing } from '@/core/theme/tokens';
 
 import type { FishActivity } from '../../../domain/entities/Spot';
 import type { ActivityCount } from '../../../domain/usecases/GetSpotDetail';
@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
     minHeight: 36,
     minWidth: 56,
     paddingHorizontal: 10,
-    borderRadius: 18,
+    borderRadius: radius.md,
     borderWidth: 2,
     borderColor: 'transparent',
     backgroundColor: colors.ground,
