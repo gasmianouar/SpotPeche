@@ -179,8 +179,11 @@ Format de réponse : UNIQUEMENT un objet JSON, sans texte autour, avec ces champ
         content: `Données du spot (JSON) :\n${JSON.stringify(request)}\n\nRéponds avec l'analyse au format demandé.`,
       },
     ],
-    max_completion_tokens: 4_000,
+    max_completion_tokens: 2_500,
     temperature: 0.3,
+    // Sans « réflexion » préalable : réponse bien plus rapide (sinon près d'une minute).
+    // Option du modèle de conversation ; ignorée sans erreur si le modèle ne la connaît pas.
+    chat_template_kwargs: { enable_thinking: false },
     ...(withSchema ? { response_format: { type: 'json_schema', json_schema: { name: 'forecast', schema: OUTPUT_SCHEMA } } } : {}),
   };
 }
