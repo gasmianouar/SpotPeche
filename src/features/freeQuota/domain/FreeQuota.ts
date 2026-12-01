@@ -1,8 +1,9 @@
 /**
  * LIMITE GRATUITE des fonctions d'IA.
  *
- * L'application est gratuite. Les analyses par l'agent IA coûtent de l'argent (API Claude) :
- * elles sont donc limitées chaque jour, par téléphone. Au-delà, un message annonce
+ * L'application est gratuite. Les analyses de l'agent IA passent par l'offre gratuite de Cloudflare,
+ * qui a un quota par jour pour tous les utilisateurs : elles sont donc limitées chaque jour, par téléphone,
+ * pour que ce quota profite à tout le monde. Au-delà, un message annonce
  * que l'usage illimité fera partie d'une future version payante.
  * La reconnaissance des espèces tourne sur le téléphone (Sprint 7) : gratuite, elle n'est plus limitée.
  */

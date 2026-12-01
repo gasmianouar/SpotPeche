@@ -82,7 +82,7 @@ export function FishActivityChart({ forecast, isAnalyzing }: Props) {
           <>
             <Ionicons name="sparkles" size={14} color={colors.accent} />
             <Text style={styles.sourceText}>
-              {t('forecast.aiSource', { model: forecast.model ?? 'Claude', confidence: t(CONFIDENCE[forecast.confidence]) })}
+              {t('forecast.aiSource', { model: forecast.model ?? 'IA', confidence: t(CONFIDENCE[forecast.confidence]) })}
             </Text>
           </>
         ) : (

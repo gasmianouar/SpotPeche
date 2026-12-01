@@ -5,8 +5,8 @@ import { fromAiResponse, toAiRequest } from './aiForecastContract';
 
 /**
  * L'AGENT IA, vu depuis l'app : un appel HTTP vers NOTRE serveur
- * (server/fish-activity-agent), qui garde la clé de l'API Claude.
- * La clé n'est jamais dans l'application : n'importe qui pourrait l'extraire du téléphone.
+ * (server/fish-activity-agent), qui fait l'analyse avec un modèle gratuit de Cloudflare (ou Claude en option payante).
+ * Aucune clé dans l'application : n'importe qui pourrait l'extraire du téléphone.
  */
 export class RemoteAiFishActivityAdvisor implements FishActivityAdvisor {
   constructor(
