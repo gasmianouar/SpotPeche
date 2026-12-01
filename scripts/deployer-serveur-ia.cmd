@@ -19,8 +19,12 @@ call npm.cmd install --no-audit --no-fund || (echo ECHEC npm install & pause & e
 echo.
 echo [2/3] Connexion a Cloudflare : une page s'ouvre dans le navigateur.
 echo       Connectez-vous (ou creez un compte gratuit), puis cliquez sur "Allow".
-call npx.cmd wrangler whoami | findstr /i "associated with" >nul
-if errorlevel 1 call npx.cmd wrangler login || (echo ECHEC connexion Cloudflare & pause & exit /b 1)
+call npx.cmd wrangler whoami > ..\..\.tmp\serveur-ia-whoami.log 2>&1
+findstr /i /c:"associated with" ..\..\.tmp\serveur-ia-whoami.log >nul
+if errorlevel 1 call npx.cmd wrangler login
+call npx.cmd wrangler whoami > ..\..\.tmp\serveur-ia-whoami.log 2>&1
+findstr /i /c:"associated with" ..\..\.tmp\serveur-ia-whoami.log >nul
+if errorlevel 1 (echo ECHEC : pas connecte a Cloudflare & pause & exit /b 1)
 
 echo.
 echo [3/3] Mise en ligne du serveur...
