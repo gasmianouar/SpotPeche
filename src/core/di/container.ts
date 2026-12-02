@@ -47,6 +47,23 @@ import { GetHourlyFishActivity } from '@/features/fishingForecast/domain/usecase
 import { RateForecastReliability } from '@/features/fishingForecast/domain/usecases/RateForecastReliability';
 import { SignInWithProvider } from '@/features/auth/domain/usecases/SignInWithProvider';
 import { SignOut } from '@/features/auth/domain/usecases/SignOut';
+import { MARKET_MIGRATIONS } from '@/features/market/data/local/marketMigrations';
+import {
+  SqliteMarketListingRepository,
+  SqliteMarketMessageRepository,
+  SqliteSavedListingRepository,
+} from '@/features/market/data/local/SqliteMarketRepositories';
+import { SupabaseMarketListingRepository, SupabaseMarketMessageRepository } from '@/features/market/data/remote/SupabaseMarketRepositories';
+import type { MarketListingRepository, MarketMessageRepository } from '@/features/market/domain/repositories/MarketRepositories';
+import {
+  ContactSeller,
+  GetMarketListing,
+  GetMarketListings,
+  MarkListingSold,
+  PublishListing,
+  ToggleSavedListing,
+} from '@/features/market/domain/usecases/MarketUseCases';
+import { ExpoPhotoCompressor, type PhotoCompressor } from '@/core/media/PhotoCompressor';
 import { MODERATION_MIGRATIONS } from '@/features/moderation/data/local/moderationMigrations';
 import { SqliteBlockRepository, SqliteReportRepository } from '@/features/moderation/data/local/SqliteModerationRepositories';
 import { SupabaseBlockRepository, SupabaseReportRepository } from '@/features/moderation/data/remote/SupabaseModerationRepositories';
@@ -134,6 +151,14 @@ export interface Dependencies {
   getLinkedProviders: GetLinkedProviders;
   linkProvider: LinkProvider;
   deleteAccount: DeleteAccount;
+  // Market : vente de matériel entre pêcheurs
+  getMarketListings: GetMarketListings;
+  getMarketListing: GetMarketListing;
+  publishListing: PublishListing;
+  contactSeller: ContactSeller;
+  markListingSold: MarkListingSold;
+  toggleSavedListing: ToggleSavedListing;
+  photoCompressor: PhotoCompressor;
 }
 
 export function createDependencies(): Dependencies {
@@ -144,6 +169,7 @@ export function createDependencies(): Dependencies {
     ...FORECAST_MIGRATIONS,
     ...USAGE_MIGRATIONS,
     ...MODERATION_MIGRATIONS,
+    ...MARKET_MIGRATIONS,
   ]);
   const idGenerator = new RandomIdGenerator();
   const externalApps = new NativeExternalApps();
@@ -160,6 +186,8 @@ export function createDependencies(): Dependencies {
   let reportRepository: ReportRepository;
   let accountRepository: AccountRepository;
   let accountDataEraser: AccountDataEraser;
+  let marketListingRepository: MarketListingRepository;
+  let marketMessageRepository: MarketMessageRepository;
   if (isSupabaseConfigured()) {
     const supabase = getSupabase();
     authRepository = new SupabaseAuthRepository(supabase);
@@ -173,6 +201,8 @@ export function createDependencies(): Dependencies {
     accountRepository = new SupabaseAccountRepository(supabase);
     // Suppression du compte : le serveur d'abord (fonction delete-account), puis ce qui reste sur le téléphone.
     accountDataEraser = new CompositeAccountDataEraser([new SupabaseAccountDataEraser(supabase), localEraser]);
+    marketListingRepository = new SupabaseMarketListingRepository(supabase);
+    marketMessageRepository = new SupabaseMarketMessageRepository(supabase);
   } else {
     authRepository = new FakeAuthRepository();
     spotRepository = new SqliteSpotRepository(database);
@@ -184,6 +214,8 @@ export function createDependencies(): Dependencies {
     // Compte côté serveur SIMULÉ, comme la connexion.
     accountRepository = new FakeAccountRepository();
     accountDataEraser = localEraser;
+    marketListingRepository = new SqliteMarketListingRepository(database);
+    marketMessageRepository = new SqliteMarketMessageRepository(database);
   }
 
   // L'app est gratuite : l'analyse IA de l'activité des poissons (payante pour nous) a une limite par jour et par téléphone.
@@ -206,6 +238,8 @@ export function createDependencies(): Dependencies {
   const weatherRepository = new OpenMeteoWeatherRepository();
   // Une seule instance joue trois rôles (position, position précise, nom de ville).
   const expoLocation = new ExpoLocationService();
+  // Annonces gardées de côté : toujours sur le téléphone.
+  const savedListings = new SqliteSavedListingRepository(database);
 
   return {
     // Langue de l'app (arabe, français, anglais), gardée sur le téléphone.
@@ -256,5 +290,13 @@ export function createDependencies(): Dependencies {
     getLinkedProviders: new GetLinkedProviders(accountRepository),
     linkProvider: new LinkProvider(accountRepository),
     deleteAccount: new DeleteAccount(accountRepository, accountDataEraser, accountPreferences),
+    // Market : annonces sur le serveur (ou le téléphone en mode local), photos réduites avant l'envoi.
+    getMarketListings: new GetMarketListings(marketListingRepository, blockRepository, savedListings),
+    getMarketListing: new GetMarketListing(marketListingRepository),
+    publishListing: new PublishListing(marketListingRepository, idGenerator),
+    contactSeller: new ContactSeller(marketListingRepository, marketMessageRepository, idGenerator),
+    markListingSold: new MarkListingSold(marketListingRepository),
+    toggleSavedListing: new ToggleSavedListing(savedListings),
+    photoCompressor: new ExpoPhotoCompressor(),
   };
 }

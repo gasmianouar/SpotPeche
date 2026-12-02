@@ -9,7 +9,10 @@ import { colors, fonts, radius, spacing, touchTarget } from '@/core/theme/tokens
 import { IconButton } from '@/shared/ui/IconButton';
 
 import { REPORT_REASONS, type ReportReason } from '../domain/entities/Report';
-import { useReportViewModel } from './useReportViewModel';
+import { useReportViewModel, type ReportSubject } from './useReportViewModel';
+
+/** Raisons proposées pour une annonce : « lieu interdit » ne la concerne pas. */
+const LISTING_REASONS: readonly ReportReason[] = REPORT_REASONS.filter((r) => r !== 'forbidden');
 
 const REASON_TEXTS: Record<ReportReason, { label: TranslationKey; hint: TranslationKey }> = {
   forbidden: { label: 'report.reason.forbidden', hint: 'report.reason.forbiddenHint' },
@@ -20,18 +23,21 @@ const REASON_TEXTS: Record<ReportReason, { label: TranslationKey; hint: Translat
 };
 
 /** VUE « Signaler ou bloquer » (écran 5d de la maquette). */
-export function ReportScreen({ spotId, messageId }: { spotId: string; messageId?: string }) {
+export function ReportScreen({ subject }: { subject: ReportSubject }) {
   const { t } = useI18n();
-  const vm = useReportViewModel(spotId, messageId);
+  const vm = useReportViewModel(subject);
+  const reasons = vm.isListing ? LISTING_REASONS : REPORT_REASONS;
+  const reasonHint = (reason: ReportReason) =>
+    vm.isListing && reason === 'false' ? t('report.reason.falseHintListing') : t(REASON_TEXTS[reason].hint);
 
   const title =
     vm.step === 'report'
       ? vm.target.kind === 'message'
         ? t('report.messageOf', { name: vm.messageAuthor?.name ?? '' })
-        : t('report.spot')
+        : t(vm.isListing ? 'report.listing' : 'report.spot')
       : vm.step === 'block' && vm.blockTarget
         ? t('block.question', { name: vm.blockTarget.name })
-        : t('report.optionsTitle');
+        : t(vm.isListing ? 'report.optionsTitleListing' : 'report.optionsTitle');
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
@@ -53,7 +59,12 @@ export function ReportScreen({ spotId, messageId }: { spotId: string; messageId?
 
           {vm.step === 'menu' && (
             <View style={styles.list}>
-              <OptionRow icon="flag-outline" label={t('report.spot')} hint={t('report.spotHint')} onPress={vm.startReportSpot} />
+              <OptionRow
+                icon="flag-outline"
+                label={t(vm.isListing ? 'report.listing' : 'report.spot')}
+                hint={t(vm.isListing ? 'report.listingHint' : 'report.spotHint')}
+                onPress={vm.startReportSubject}
+              />
               {vm.owner && (
                 <OptionRow
                   icon="ban-outline"
@@ -62,7 +73,7 @@ export function ReportScreen({ spotId, messageId }: { spotId: string; messageId?
                   onPress={() => vm.owner && vm.startBlock(vm.owner)}
                 />
               )}
-              <Text style={styles.note}>{t('report.messageHint')}</Text>
+              {!vm.isListing && <Text style={styles.note}>{t('report.messageHint')}</Text>}
             </View>
           )}
 
@@ -70,7 +81,7 @@ export function ReportScreen({ spotId, messageId }: { spotId: string; messageId?
             <View style={styles.list}>
               <Text style={styles.note}>{t('report.anonymous')}</Text>
               <View accessibilityRole="radiogroup" accessibilityLabel={t('report.reasonTitle')} style={styles.list}>
-                {REPORT_REASONS.map((reason) => {
+                {reasons.map((reason) => {
                   const selected = vm.reason === reason;
                   return (
                     <Pressable
@@ -83,7 +94,7 @@ export function ReportScreen({ spotId, messageId }: { spotId: string; messageId?
                       <View style={[styles.dot, selected && styles.dotSelected]} />
                       <View style={styles.texts}>
                         <Text style={styles.label}>{t(REASON_TEXTS[reason].label)}</Text>
-                        <Text style={styles.hint}>{t(REASON_TEXTS[reason].hint)}</Text>
+                        <Text style={styles.hint}>{reasonHint(reason)}</Text>
                       </View>
                     </Pressable>
                   );

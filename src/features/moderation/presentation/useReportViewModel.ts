@@ -16,21 +16,33 @@ interface Person {
   name: string;
 }
 
+/** Ce que l'écran permet de signaler : un spot (ou un de ses messages), ou une annonce du Market. */
+export type ReportSubject =
+  | { kind: 'spot'; spotId: string; messageId?: string }
+  | { kind: 'listing'; listingId: string };
+
+const baseTarget = (subject: ReportSubject): ReportTarget =>
+  subject.kind === 'listing' ? { kind: 'listing', listingId: subject.listingId } : { kind: 'spot', spotId: subject.spotId };
+
 /**
- * VIEWMODEL de l'écran « Signaler ou bloquer » (/spot/[id]/signaler, ?message=… pour un message).
- * Il relit la fiche du spot pour connaître le créateur et l'auteur du message : on ne fait pas confiance
- * aux paramètres de l'URL pour savoir qui bloquer.
+ * VIEWMODEL de l'écran « Signaler ou bloquer » (/spot/[id]/signaler, ?message=… pour un message,
+ * /market/signaler/[id] pour une annonce).
+ * Il relit le spot ou l'annonce pour connaître le créateur, le vendeur ou l'auteur du message :
+ * on ne fait pas confiance aux paramètres de l'URL pour savoir qui bloquer.
  */
-export function useReportViewModel(spotId: string, messageId: string | undefined) {
+export function useReportViewModel(subject: ReportSubject) {
+  const spotId = subject.kind === 'spot' ? subject.spotId : '';
+  const messageId = subject.kind === 'spot' ? subject.messageId : undefined;
+  const listingId = subject.kind === 'listing' ? subject.listingId : '';
   const router = useRouter();
   const { t } = useI18n();
-  const { getSpotDetail, reportContent, blockUser } = useDependencies();
+  const { getSpotDetail, getMarketListing, reportContent, blockUser } = useDependencies();
   const userId = useSessionStore((s) => s.user?.id ?? '');
 
   const [step, setStep] = useState<ReportStep>('loading');
   const [owner, setOwner] = useState<Person | null>(null);
   const [messageAuthor, setMessageAuthor] = useState<Person | null>(null);
-  const [target, setTarget] = useState<ReportTarget>({ kind: 'spot', spotId });
+  const [target, setTarget] = useState<ReportTarget>(() => baseTarget(subject));
   const [blockTarget, setBlockTarget] = useState<Person | null>(null);
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [details, setDetails] = useState('');
@@ -39,6 +51,24 @@ export function useReportViewModel(spotId: string, messageId: string | undefined
 
   useEffect(() => {
     let active = true;
+    if (listingId) {
+      getMarketListing
+        .execute(listingId)
+        .then((listing) => {
+          if (!active) return;
+          if (!listing || listing.seller.id === userId) {
+            setStep('unavailable');
+            return;
+          }
+          setOwner({ id: listing.seller.id, name: listing.seller.name || t('common.fisher') });
+          setTarget({ kind: 'listing', listingId });
+          setStep('menu');
+        })
+        .catch(() => active && setStep('unavailable'));
+      return () => {
+        active = false;
+      };
+    }
     getSpotDetail
       .execute(spotId, userId)
       .then((detail) => {
@@ -58,15 +88,15 @@ export function useReportViewModel(spotId: string, messageId: string | undefined
     return () => {
       active = false;
     };
-  }, [getSpotDetail, spotId, messageId, userId, t]);
+  }, [getSpotDetail, getMarketListing, spotId, messageId, listingId, userId, t]);
 
-  const startReportSpot = useCallback(() => {
-    setTarget({ kind: 'spot', spotId });
+  const startReportSubject = useCallback(() => {
+    setTarget(listingId ? { kind: 'listing', listingId } : { kind: 'spot', spotId });
     setReason(null);
     setDetails('');
     setError(null);
     setStep('report');
-  }, [spotId]);
+  }, [spotId, listingId]);
 
   const startBlock = useCallback((person: Person) => {
     setBlockTarget(person);
@@ -120,9 +150,9 @@ export function useReportViewModel(spotId: string, messageId: string | undefined
 
   /** Fermer : si on vient de bloquer le créateur du spot, sa fiche n'a plus lieu d'être affichée. */
   const close = useCallback(() => {
-    if (step === 'blocked' && blockTarget && blockTarget.id === owner?.id) router.dismissTo('/');
+    if (step === 'blocked' && blockTarget && blockTarget.id === owner?.id && !listingId) router.dismissTo('/');
     else router.back();
-  }, [step, blockTarget, owner, router]);
+  }, [step, blockTarget, owner, router, listingId]);
 
   return {
     step,
@@ -138,7 +168,8 @@ export function useReportViewModel(spotId: string, messageId: string | undefined
     detailsMaxLength: REPORT_DETAILS_MAX_LENGTH,
     setReason,
     setDetails,
-    startReportSpot,
+    isListing: !!listingId,
+    startReportSubject,
     startBlock,
     backToMenu,
     send,
