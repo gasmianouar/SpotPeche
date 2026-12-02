@@ -56,6 +56,11 @@ export class SqliteAccountDataEraser implements AccountDataEraser {
       await db.runAsync('DELETE FROM forecast_reliability WHERE user_id = ?', userId);
       await db.runAsync('DELETE FROM user_blocks WHERE blocker_id = ? OR blocked_id = ?', userId, userId);
       await db.runAsync('DELETE FROM reports WHERE reporter_id = ?', userId);
+      // Market : mes annonces (toujours supprimées), mes messages, mes annonces gardées.
+      await db.runAsync('DELETE FROM market_messages WHERE sender_id = ? OR recipient_id = ?', userId, userId);
+      await db.runAsync('DELETE FROM market_messages WHERE listing_id IN (SELECT id FROM market_listings WHERE seller_id = ?)', userId);
+      await db.runAsync('DELETE FROM market_listings WHERE seller_id = ?', userId);
+      await db.runAsync('DELETE FROM market_saved WHERE user_id = ?', userId);
     });
   }
 }

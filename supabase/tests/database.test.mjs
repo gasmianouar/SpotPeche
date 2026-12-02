@@ -65,7 +65,7 @@ after(async () => {
 beforeEach(async () => {
   await db.exec(`
     truncate public.spots, public.spot_messages, public.message_reactions, public.spot_activity_votes,
-      public.user_blocks, public.reports cascade;
+      public.user_blocks, public.reports, public.market_listings, public.market_messages cascade;
     delete from storage.objects;
   `);
 });
@@ -479,5 +479,126 @@ describe('Suppression du compte : uniquement ses propres photos', () => {
     const [{ photos }] = await as(KARIM, () => rows("select public.delete_my_data('delete') as photos"));
     assert.deepEqual([...photos], [`${KARIM}/a.jpg`]);
     assert.ok(photos.every((p) => p.startsWith(`${KARIM}/`)));
+  });
+});
+
+describe('Market : annonces entre pêcheurs', () => {
+  async function listing(id, extra = {}) {
+    const owner = (await rows('select auth.uid() as id'))[0].id;
+    await db.query(
+      `insert into public.market_listings (id, price_cents, description, photos, seller_name)
+       values ($1, $2, $3, $4, $5)`,
+      [id, extra.price ?? 6500, extra.description ?? 'Canne spinning 2,40 m', extra.photos ?? [`${owner}/${id}.jpg`], 'Faux nom'],
+    );
+  }
+
+  it('le vendeur est rempli par le serveur, tout le monde voit l’annonce, sauf les visiteurs', async () => {
+    await as(KARIM, () => listing('a1'));
+    await as(LEA, async () => {
+      const [a] = await rows("select seller_id, seller_name from public.market_listings where id = 'a1'");
+      assert.equal(a.seller_id, KARIM);
+      assert.equal(a.seller_name, 'Karim B.');
+    });
+    await as(null, async () => {
+      await assert.rejects(rows('select * from public.market_listings'), /permission denied/);
+    });
+  });
+
+  it('refuse plus de 3 photos, aucune photo, la photo d’un autre, un prix ou une description invalides', async () => {
+    await as(TROLL, async () => {
+      const p = (n) => Array.from({ length: n }, (_, i) => `${TROLL}/${i}.jpg`);
+      await assert.rejects(listing('x1', { photos: p(4) }), /check constraint/);
+      await assert.rejects(listing('x2', { photos: [] }), /check constraint/);
+      await assert.rejects(listing('x3', { photos: [`${LEA}/a.jpg`] }), /pas dans votre dossier/);
+      await assert.rejects(listing('x4', { price: -1 }), /check constraint/);
+      await assert.rejects(listing('x5', { description: 'court' }), /check constraint/);
+    });
+  });
+
+  it('après publication, le vendeur ne peut changer que « vendu » ; les autres ne peuvent rien changer', async () => {
+    await as(KARIM, () => listing('a1'));
+    await as(LEA, async () => {
+      await db.query("update public.market_listings set sold_at = now() where id = 'a1'");
+      await assert.rejects(db.query("delete from public.market_listings where id = 'a1' returning id").then((r) => {
+        if (r.rows.length === 0) throw new Error('rien supprimé');
+      }), /rien supprimé/);
+    });
+    await as(KARIM, async () => {
+      await assert.rejects(db.query("update public.market_listings set price_cents = 1 where id = 'a1'"), /permission denied/);
+      await db.query("update public.market_listings set sold_at = now() where id = 'a1'");
+    });
+    const [a] = await rows("select sold_at, price_cents from public.market_listings where id = 'a1'");
+    assert.ok(a.sold_at);
+    assert.equal(a.price_cents, 6500);
+  });
+
+  it('au plus 10 annonces en vente en même temps', async () => {
+    await as(LEA, async () => {
+      for (let i = 0; i < 10; i++) await listing(`l${i}`);
+      await assert.rejects(listing('l10'), /10 annonces/);
+    });
+  });
+
+  it('les annonces d’une personne bloquée me sont masquées, avec leurs photos', async () => {
+    await as(TROLL, async () => {
+      await db.query("insert into storage.objects (bucket_id, name) values ('spot-photos', $1)", [`${TROLL}/t1.jpg`]);
+      await listing('t1');
+    });
+    await as(LEA, async () => {
+      assert.equal((await rows('select name from storage.objects')).length, 1);
+      await db.query('insert into public.user_blocks (blocked_id) values ($1)', [TROLL]);
+      assert.deepEqual(await rows('select id from public.market_listings'), []);
+      assert.deepEqual(await rows('select name from storage.objects'), []);
+    });
+  });
+
+  it('contacter le vendeur : message privé, destinataire rempli par le serveur', async () => {
+    await as(KARIM, () => listing('a1'));
+    await as(LEA, () =>
+      db.query("insert into public.market_messages (id, listing_id, text, recipient_id) values ('m1', 'a1', 'Dispo ?', $1)", [TROLL]),
+    );
+    await as(KARIM, async () => {
+      const [m] = await rows('select sender_id, sender_name, recipient_id from public.market_messages');
+      assert.deepEqual([m.sender_id, m.sender_name, m.recipient_id], [LEA, 'Léa M.', KARIM]);
+    });
+    await as(TROLL, async () => {
+      assert.deepEqual(await rows('select * from public.market_messages'), []);
+    });
+  });
+
+  it('impossible d’écrire sur son annonce, une annonce vendue, ou à un vendeur qui m’a bloqué', async () => {
+    await as(KARIM, async () => {
+      await listing('a1');
+      await listing('a2');
+      await db.query("update public.market_listings set sold_at = now() where id = 'a2'");
+      await db.query('insert into public.user_blocks (blocked_id) values ($1)', [TROLL]);
+      await assert.rejects(db.query("insert into public.market_messages (id, listing_id, text) values ('m1', 'a1', 'moi')"), /votre annonce/);
+    });
+    await as(LEA, () =>
+      assert.rejects(db.query("insert into public.market_messages (id, listing_id, text) values ('m2', 'a2', 'dispo ?')"), /déjà vendu/),
+    );
+    await as(TROLL, () =>
+      assert.rejects(db.query("insert into public.market_messages (id, listing_id, text) values ('m3', 'a1', 'hé')"), /Action impossible/),
+    );
+  });
+
+  it('une annonce peut être signalée', async () => {
+    await as(KARIM, () => listing('a1'));
+    await as(LEA, () =>
+      db.query("insert into public.reports (id, target_kind, spot_id, reason) values ('r1', 'listing', 'a1', 'spam')"),
+    );
+    assert.equal((await rows("select target_kind from public.reports where id = 'r1'"))[0].target_kind, 'listing');
+  });
+
+  it('supprimer son compte efface ses annonces, renvoie leurs photos, et ses messages du Market', async () => {
+    await as(KARIM, () => listing('a1'));
+    await as(LEA, async () => {
+      await listing('b1');
+      await db.query("insert into public.market_messages (id, listing_id, text) values ('m1', 'a1', 'Dispo ?')");
+    });
+    const [{ photos }] = await as(LEA, () => rows("select public.delete_my_data('anonymize') as photos"));
+    assert.deepEqual(photos, [`${LEA}/b1.jpg`]);
+    assert.deepEqual((await rows('select id from public.market_listings')).map((r) => r.id), ['a1']);
+    assert.deepEqual(await rows('select id from public.market_messages'), []);
   });
 });

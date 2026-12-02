@@ -38,6 +38,7 @@ export default function RootLayout() {
           <Stack.Protected guard={isSignedIn}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="mes-prises" />
+            <Stack.Screen name="market" />
             <Stack.Screen name="a-propos" />
             <Stack.Screen name="nouveau-spot" />
             <Stack.Screen name="reconnaissance" />

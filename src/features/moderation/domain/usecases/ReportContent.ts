@@ -64,5 +64,6 @@ export class ReportContent {
 function sameTarget(a: ReportTarget, b: ReportTarget): boolean {
   if (a.kind === 'spot' && b.kind === 'spot') return a.spotId === b.spotId;
   if (a.kind === 'message' && b.kind === 'message') return a.messageId === b.messageId;
+  if (a.kind === 'listing' && b.kind === 'listing') return a.listingId === b.listingId;
   return false;
 }

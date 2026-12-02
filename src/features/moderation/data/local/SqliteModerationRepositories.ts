@@ -1,6 +1,6 @@
 import type { DatabaseProvider } from '@/core/database/openDatabase';
 
-import { isReportReason, type BlockedUser, type Report } from '../../domain/entities/Report';
+import { isReportReason, reportSubjectId, targetFromColumns, type BlockedUser, type Report } from '../../domain/entities/Report';
 import type { BlockRepository } from '../../domain/repositories/BlockRepository';
 import type { ReportRepository } from '../../domain/repositories/ReportRepository';
 
@@ -18,10 +18,7 @@ export interface ReportRow {
 /** Ligne SQL → signalement (une ligne abîmée est ignorée : null). */
 export function rowToReport(row: ReportRow): Report | null {
   if (!isReportReason(row.reason)) return null;
-  const target =
-    row.target_kind === 'message' && row.message_id
-      ? ({ kind: 'message', spotId: row.spot_id, messageId: row.message_id } as const)
-      : ({ kind: 'spot', spotId: row.spot_id } as const);
+  const target = targetFromColumns(row.target_kind, row.spot_id, row.message_id);
   return {
     id: row.id,
     reporterId: row.reporter_id,
@@ -47,7 +44,7 @@ export class SqliteReportRepository implements ReportRepository {
       report.id,
       report.reporterId,
       report.target.kind,
-      report.target.spotId,
+      reportSubjectId(report.target),
       report.target.kind === 'message' ? report.target.messageId : null,
       report.reason,
       report.details,

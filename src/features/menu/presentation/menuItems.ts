@@ -11,7 +11,7 @@ import type { SpotFilter } from '@/features/spots/domain/usecases/GetMapSpots';
  */
 export type MenuDestination =
   | { kind: 'map'; filter: SpotFilter } // l'accueil, avec tous les spots ou seulement les miens
-  | { kind: 'route'; href: '/mes-prises' | '/compte' } // un écran de l'app
+  | { kind: 'route'; href: '/mes-prises' | '/market' | '/compte' } // un écran de l'app
   | { kind: 'nearbyBaitShops' }; // ouvre Google Maps : boutiques d'appâts les plus proches
 
 export interface MenuItem {
@@ -47,6 +47,13 @@ export const MENU_ITEMS: MenuItem[] = [
     subtitle: 'menu.catchesSubtitle',
     icon: 'fish-outline',
     destination: { kind: 'route', href: '/mes-prises' },
+  },
+  {
+    id: 'market',
+    label: 'menu.market',
+    subtitle: 'menu.marketSubtitle',
+    icon: 'pricetag-outline',
+    destination: { kind: 'route', href: '/market' },
   },
   {
     id: 'account',

@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { fromIso, throwIfError, toIso } from '@/core/supabase/supabaseClient';
 
-import { isReportReason, type BlockedUser, type Report } from '../../domain/entities/Report';
+import { isReportReason, reportSubjectId, targetFromColumns, type BlockedUser, type Report } from '../../domain/entities/Report';
 import type { BlockRepository } from '../../domain/repositories/BlockRepository';
 import type { ReportRepository } from '../../domain/repositories/ReportRepository';
 
@@ -20,7 +20,7 @@ export class SupabaseReportRepository implements ReportRepository {
     const { error } = await this.supabase.from('reports').insert({
       id: report.id,
       target_kind: report.target.kind,
-      spot_id: report.target.spotId,
+      spot_id: reportSubjectId(report.target),
       message_id: report.target.kind === 'message' ? report.target.messageId : null,
       reason: report.reason,
       details: report.details,
@@ -50,10 +50,7 @@ export class SupabaseReportRepository implements ReportRepository {
             {
               id: row.id,
               reporterId: row.reporter_id,
-              target:
-                row.target_kind === 'message' && row.message_id
-                  ? { kind: 'message', spotId: row.spot_id, messageId: row.message_id }
-                  : { kind: 'spot', spotId: row.spot_id },
+              target: targetFromColumns(row.target_kind, row.spot_id, row.message_id),
               reason: row.reason,
               details: row.details,
               createdAt: fromIso(row.created_at),

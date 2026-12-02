@@ -6,5 +6,5 @@ import { ReportScreen } from '@/features/moderation/presentation/ReportScreen';
 // « ?message=<id> » ouvre directement le signalement d'un message (appui long dans la discussion).
 export default function ReportRoute() {
   const { id, message } = useLocalSearchParams<{ id: string; message?: string }>();
-  return <ReportScreen spotId={id} messageId={message} />;
+  return <ReportScreen subject={{ kind: 'spot', spotId: id, messageId: message }} />;
 }
