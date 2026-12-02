@@ -20,6 +20,9 @@ rem Pour le serveur Supabase : remplir les 2 lignes ci-dessous et vider SKIP_LOG
 set EXPO_PUBLIC_SUPABASE_URL=
 set EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
 set EXPO_PUBLIC_SKIP_LOGIN=1
+rem Serveur IA gratuit (activite des poissons) : adresse notee par deployer-serveur-ia.cmd. Absent = estimation locale.
+set EXPO_PUBLIC_SPOT_AI_URL=
+if exist .tmp\serveur-ia-url.txt set /p EXPO_PUBLIC_SPOT_AI_URL=<.tmp\serveur-ia-url.txt
 set NODE_ENV=production
 set APP_VARIANT=recette
 rem Pas de question sur les fichiers git modifies pendant le prebuild --clean.

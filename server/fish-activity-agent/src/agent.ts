@@ -4,7 +4,9 @@
  * Fonctions pures, testées sans réseau.
  */
 
-export const DEFAULT_MODEL = 'claude-fable-5-2';
+export const DEFAULT_MODEL = 'claude-haiku-5-5';
+/** Modèle gratuit (offre Workers AI de Cloudflare, 10 000 « neurons » par jour) : environ 170 analyses par jour. */
+export const DEFAULT_WORKERS_AI_MODEL = '@cf/google/gemma-4-26b-a4b-it';
 export const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
 export const ANTHROPIC_VERSION = '2026-10-21';
 export const MAX_BODY_BYTES = 16_000;
@@ -115,7 +117,7 @@ export const OUTPUT_SCHEMA = {
 } as const;
 
 /** La consigne : ce que l'agent sait faire et comment il doit raisonner. */
-export const SYSTEM_PROMPT = `Tu es l'agent d'analyse de Spot, une application de pêche de loisir en eau douce.
+export const SYSTEM_PROMPT = `Tu es l'agent d'analyse de Spot, une application de pêche de loisir en mer et en eau douce.
 Tu es à la fois halieute (biologiste des poissons) et guide de pêche expérimenté.
 
 Mission : estimer, heure par heure, l'activité alimentaire des poissons sur un spot précis, puis un indice de pêche du jour de 1 à 5.
@@ -152,6 +154,65 @@ export function buildAnthropicBody(request: ClientRequest, model: string) {
   };
 }
 
+/** Nom court du modèle, affiché dans l'app (« gemma-4-26b-a4b-it » plutôt que « @cf/google/… »). */
+export function modelLabel(model: string): string {
+  return model.split('/').pop() || model;
+}
+
+/**
+ * Entrée de Workers AI (modèle gratuit). Format « messages » comme l'API Claude.
+ * La consigne redonne la forme du JSON attendu : tous les modèles gratuits ne respectent pas
+ * un schéma imposé, le serveur revérifie donc la réponse comme pour Claude.
+ */
+export function buildWorkersAiInput(request: ClientRequest, withSchema = true) {
+  return {
+    messages: [
+      {
+        role: 'system',
+        content: `${SYSTEM_PROMPT}
+
+Format de réponse : UNIQUEMENT un objet JSON, sans texte autour, avec ces champs :
+{"index_score": 1 à 5, "summary": "une phrase", "reasons": ["1 à 3 raisons courtes"], "hourly": [{"time": "heure reçue", "score": 0 à 100}], "best_window_start": "heure ou chaîne vide", "best_window_end": "heure ou chaîne vide", "confidence": "low" | "medium" | "high"}`,
+      },
+      {
+        role: 'user',
+        content: `Données du spot (JSON) :\n${JSON.stringify(request)}\n\nRéponds avec l'analyse au format demandé.`,
+      },
+    ],
+    max_completion_tokens: 2_500,
+    temperature: 0.3,
+    // Sans « réflexion » préalable : réponse bien plus rapide (sinon près d'une minute).
+    // Option du modèle de conversation ; ignorée sans erreur si le modèle ne la connaît pas.
+    chat_template_kwargs: { enable_thinking: false },
+    ...(withSchema ? { response_format: { type: 'json_schema', json_schema: { name: 'forecast', schema: OUTPUT_SCHEMA } } } : {}),
+  };
+}
+
+/** Retire les balises ```json éventuelles et garde l'objet JSON du texte. */
+function jsonFromText(text: string): unknown {
+  const start = text.indexOf('{');
+  const end = text.lastIndexOf('}');
+  if (start < 0 || end <= start) throw new BadModelOutputError('JSON illisible');
+  try {
+    return JSON.parse(text.slice(start, end + 1));
+  } catch {
+    throw new BadModelOutputError('JSON illisible');
+  }
+}
+
+/**
+ * Lit la réponse de Workers AI. Selon le modèle, elle arrive :
+ * - au format « chat completion » : choices[0].message.content ;
+ * - ou dans un champ response (texte, ou objet déjà décodé en mode JSON).
+ */
+export function extractWorkersAiForecast(result: unknown, request: ClientRequest, model: string): AgentForecast {
+  const r = result as { response?: unknown; choices?: { message?: { content?: unknown } }[] };
+  const raw = r?.choices?.[0]?.message?.content ?? r?.response;
+  if (raw === undefined || raw === null || raw === '') throw new BadModelOutputError('Pas de texte dans la réponse');
+  const parsed = typeof raw === 'string' ? jsonFromText(raw) : raw;
+  return forecastFromJson(parsed, request, modelLabel(model));
+}
+
 export interface AgentForecast {
   model: string;
   index_score: number;
@@ -178,6 +239,13 @@ export function extractForecast(apiResponse: unknown, request: ClientRequest): A
   } catch {
     throw new BadModelOutputError('JSON illisible');
   }
+  return forecastFromJson(parsed, request, r.model ?? 'inconnu');
+}
+
+/** Vérifie et nettoie l'analyse, quel que soit le modèle qui l'a produite. */
+function forecastFromJson(value: unknown, request: ClientRequest, model: string): AgentForecast {
+  if (typeof value !== 'object' || value === null) throw new BadModelOutputError('JSON illisible');
+  const parsed = value as any;
   const scores = new Map<string, number>();
   for (const h of Array.isArray(parsed.hourly) ? parsed.hourly : []) {
     if (typeof h?.time === 'string' && typeof h?.score === 'number') scores.set(h.time, h.score);
@@ -188,7 +256,7 @@ export function extractForecast(apiResponse: unknown, request: ClientRequest): A
     return { time: h.time, score: Math.min(100, Math.max(0, Math.round(score))) };
   });
   return {
-    model: r.model ?? 'inconnu',
+    model,
     index_score: Math.min(5, Math.max(1, Math.round(Number(parsed.index_score) || 1))),
     summary: String(parsed.summary ?? '').slice(0, 160),
     reasons: (Array.isArray(parsed.reasons) ? parsed.reasons : []).map(String).slice(0, 3),

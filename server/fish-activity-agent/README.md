@@ -1,6 +1,10 @@
 # Agents IA de Spot : activité des poissons et reconnaissance photo
 
-Petit serveur (Cloudflare Workers) qui fait travailler **Claude** pour l'app Spot. Il a deux routes :
+Petit serveur (Cloudflare Workers) qui fait travailler une IA pour l'app Spot.
+
+**Version gratuite (réglage par défaut)** : l'analyse est faite par un modèle open source hébergé par Cloudflare (Workers AI, `@cf/google/gemma-4-26b-a4b-it`). L'offre gratuite donne 10 000 « neurons » par jour, soit environ 170 analyses. Au-delà, le serveur répond 503 et l'app utilise son estimation locale : **rien n'est facturé**. Claude reste possible pour une future version payante (`PROVIDER = "anthropic"`).
+
+Il a deux routes :
 
 | Route | Rôle |
 |---|---|
@@ -8,24 +12,27 @@ Petit serveur (Cloudflare Workers) qui fait travailler **Claude** pour l'app Spo
 | `POST /recognize` | L'espèce de poisson visible sur une photo, choisie uniquement dans le catalogue de l'app. |
 
 ```
-App Spot ──POST /forecast──►  ce serveur (garde la clé)  ──►  API Claude (claude-fable-5-2)
-         ──POST /recognize─►
+App Spot ──POST /forecast──►  ce serveur  ──►  Workers AI (gratuit)   ou   API Claude (payant, option)
+         ──POST /recognize─►  (Claude uniquement ; l'app reconnaît les espèces sur le téléphone)
 ```
 
 ## Pourquoi un serveur ?
 La clé de l'API Claude permet de dépenser de l'argent sur votre compte. Placée dans l'app, elle pourrait être extraite du téléphone par n'importe qui. Elle reste donc ici, comme **secret** du serveur.
 
 ## Mettre en ligne (une seule fois)
-Il vous faut un compte **Cloudflare** (gratuit) et un compte **Claude Platform** avec une clé d'API (https://platform.claude.com).
+Il vous faut seulement un compte **Cloudflare** (gratuit, sans carte bancaire). Le plus simple : lancer `scripts\deployer-serveur-ia.cmd`, qui fait les étapes ci-dessous.
 
 Dans un terminal, depuis `D:\Workspaces\spot\server\fish-activity-agent` :
 
 ```bash
-npm install                                # installe wrangler (l'outil Cloudflare)
-npx wrangler login                         # ouvre le navigateur pour vous connecter à Cloudflare
-npx wrangler secret put ANTHROPIC_API_KEY  # collez votre clé Claude (elle n'est jamais écrite dans le code)
-npx wrangler deploy                        # met le serveur en ligne et affiche son adresse
+npm install          # installe wrangler (l'outil Cloudflare)
+npx wrangler login   # ouvre le navigateur pour vous connecter à Cloudflare
+npx wrangler deploy  # met le serveur en ligne et affiche son adresse
 ```
+
+Restez sur l'offre **gratuite** de Cloudflare Workers : c'est elle qui bloque au lieu de facturer quand le quota du jour est atteint.
+
+Plus tard, pour passer à Claude (payant) : `PROVIDER = "anthropic"` dans `wrangler.toml`, puis `npx wrangler secret put ANTHROPIC_API_KEY` (la clé n'est jamais écrite dans le code).
 
 Puis, à la racine de l'app, créez un fichier **`.env.local`** (déjà ignoré par Git) :
 
@@ -33,7 +40,7 @@ Puis, à la racine de l'app, créez un fichier **`.env.local`** (déjà ignoré 
 EXPO_PUBLIC_SPOT_AI_URL=https://spot-fish-agent.<votre-compte>.workers.dev
 ```
 
-Relancez l'app : l'écran Météo du spot affiche alors « Analyse IA · claude-fable-5-2 », et la reconnaissance photo n'est plus en mode démo. Sans cette adresse, ou si le serveur ne répond pas, l'app utilise son **algorithme local** et l'indique.
+Relancez l'app : l'écran Météo du spot affiche alors « Analyse IA · gemma-4-26b-a4b-it ». Sans cette adresse, ou si le serveur ne répond pas, l'app utilise son **algorithme local** et l'indique.
 
 Pour tester sur votre machine avant de déployer : `npm run dev` (`wrangler dev`).
 
@@ -41,7 +48,9 @@ Pour tester sur votre machine avant de déployer : `npm run dev` (`wrangler dev`
 
 | Réglage | Rôle | Par défaut |
 |---|---|---|
-| `MODEL` | Modèle Claude pour `/forecast` (et `/recognize` si `RECOGNITION_MODEL` est absent). | `claude-fable-5-2` |
+| `PROVIDER` | `workers-ai` (gratuit) ou `anthropic` (Claude, payant). | `workers-ai` |
+| `WORKERS_AI_MODEL` | Modèle gratuit de Cloudflare pour `/forecast`. | `@cf/google/gemma-4-26b-a4b-it` |
+| `MODEL` | Modèle Claude pour `/forecast` avec `PROVIDER = "anthropic"` (et `/recognize`). | `claude-haiku-5-5` |
 | `RECOGNITION_MODEL` | Optionnel : un autre modèle pour la reconnaissance photo, par exemple `claude-sonnet-5-5`, moins cher. | la valeur de `MODEL` |
 | `ANTHROPIC_API_KEY` | Secret, jamais dans le fichier : `npx wrangler secret put ANTHROPIC_API_KEY`. | (aucun) |
 
@@ -60,16 +69,15 @@ Pour tester sur votre machine avant de déployer : `npm run dev` (`wrangler dev`
 - **Cache** : une même photo renvoyée est servie depuis le cache pendant 24 h, sans repayer.
 
 ## Coûts (ordre de grandeur)
-Avec `claude-fable-5-2` (8 $ par million de jetons en entrée, 40 $ en sortie) :
-- **une analyse `/forecast`** : environ 2 000 mots en entrée et quelques milliers de jetons en sortie (réflexion comprise), soit **environ 0,10 à 0,20 $** ;
-- **une reconnaissance photo** : quelques centimes.
+- **Version gratuite (Workers AI)** : 0 €. Environ 60 « neurons » par analyse, donc environ 170 analyses par jour avec les 10 000 neurons gratuits ; le cache partagé par spot en fait servir davantage.
+- **Avec Claude (option payante)** : avec `claude-haiku-5-5`, environ 0,001 $ par analyse, soit une trentaine de dollars par mois pour 30 000 analyses. Les modèles plus gros coûtent beaucoup plus (`claude-fable-5-2` : environ 0,08 $ par analyse).
 
 Trois protections limitent la facture :
 - **la limite gratuite de l'app** : 5 analyses et 5 reconnaissances par jour et par téléphone (`FREE_DAILY_LIMITS`). Elle est comptée sur le téléphone : réinstaller l'app la remet à zéro ;
 - **le cache de l'app** : une analyse IA est réutilisée pendant 30 minutes ;
 - **les caches du serveur** : 30 minutes pour `/forecast`, 24 h pour `/recognize`.
 
-Pour diviser le coût par 2 ou par 4 : `MODEL = "claude-opus-5-5"` ou `"claude-sonnet-5-5"`.
+Avec Claude, gardez `claude-haiku-5-5` : il suffit pour cette tâche et coûte bien moins que les autres modèles.
 
 ## Sécurité : à prévoir avant une vraie mise en ligne publique
 - L'en-tête `x-spot-client` filtre les appels au hasard, mais **ce n'est pas une authentification**. Quand la vraie connexion Facebook / Apple existera, le serveur devra vérifier le jeton de l'utilisateur, et pourra alors compter la limite gratuite lui-même.
