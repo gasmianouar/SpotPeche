@@ -9,7 +9,19 @@ compatibility_date = "2026-11-01"
 [ai]
 binding = "AI"
 
+# Limite par adresse IP et par jour : un « Durable Object » par adresse garde le compteur
+# (stockage SQLite, inclus dans l'offre gratuite de Cloudflare).
+[[durable_objects.bindings]]
+name = "IP_QUOTA"
+class_name = "IpQuota"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["IpQuota"]
+
 [vars]
+# Analyses IA par adresse IP et par jour (l'app en permet 5 par téléphone ; marge pour un foyer).
+DAILY_LIMIT_PER_IP = "10"
 # Version gratuite : "workers-ai". Future version payante : "anthropic" (Claude, avec une clé d'API).
 PROVIDER = "workers-ai"
 WORKERS_AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"

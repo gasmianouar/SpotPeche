@@ -24,6 +24,12 @@ export interface SpotRecord {
   created_at: string;
 }
 
+/**
+ * Lecture par la vue `spots_with_position` : position exacte pour mes spots,
+ * arrondie à 20 m pour ceux des autres (l'écriture, elle, se fait dans la table `spots`).
+ */
+const READ_SOURCE = 'spots_with_position';
+
 const COLUMNS =
   'id, owner_id, owner_name, owner_photo, name, latitude, longitude, species_ids, bait_ids, activity, visibility, description, photos, created_at';
 
@@ -59,18 +65,18 @@ export class SupabaseSpotRepository implements SpotRepository {
   }
 
   async getAll(): Promise<Spot[]> {
-    return this.load(this.supabase.from('spots').select(COLUMNS).order('created_at', { ascending: false }));
+    return this.load(this.supabase.from(READ_SOURCE).select(COLUMNS).order('created_at', { ascending: false }));
   }
 
   async getById(id: string): Promise<Spot | null> {
-    const [spot] = await this.load(this.supabase.from('spots').select(COLUMNS).eq('id', id).limit(1));
+    const [spot] = await this.load(this.supabase.from(READ_SOURCE).select(COLUMNS).eq('id', id).limit(1));
     return spot ?? null;
   }
 
   async getByOwner(ownerId: string): Promise<Spot[]> {
     if (!ownerId) return [];
     return this.load(
-      this.supabase.from('spots').select(COLUMNS).eq('owner_id', ownerId).order('created_at', { ascending: false }),
+      this.supabase.from(READ_SOURCE).select(COLUMNS).eq('owner_id', ownerId).order('created_at', { ascending: false }),
     );
   }
 
