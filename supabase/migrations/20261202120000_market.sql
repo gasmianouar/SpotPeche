@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Market : vente de matériel de pêche entre pêcheurs (remise en main propre, aucun paiement dans l'app)
 --
---   - une annonce : 1 à 3 photos (dans le dossier du vendeur), un prix, une description ;
+--   - une annonce : 1 à 3 photos (dans le dossier du vendeur), un prix, une description (10 caractères au moins) ;
 --   - le vendeur est rempli par le serveur ; après publication, seul « vendu » peut changer ;
 --   - au plus 10 annonces en vente par personne, et 20 nouvelles par heure (anti-spam) ;
 --   - les annonces des personnes que j'ai bloquées me sont masquées ;
@@ -18,7 +18,7 @@ create table public.market_listings (
   seller_name  text not null default '',
   seller_photo text,
   price_cents  integer not null check (price_cents between 0 and 10000000),
-  description  text not null check (char_length(description) between 10 and 500),
+  description  text not null check (char_length(description) >= 10),
   -- Chemins dans le stockage « spot-photos » (dossier du vendeur), signés à la lecture.
   photos       text[] not null check (cardinality(photos) between 1 and 3),
   created_at   timestamptz not null default now(),

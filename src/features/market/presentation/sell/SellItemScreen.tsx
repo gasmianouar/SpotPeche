@@ -123,17 +123,11 @@ export function SellItemScreen() {
             </View>
 
             <View style={styles.field}>
-              <View style={styles.rowBetween}>
-                <Text style={styles.sectionTitle}>{t('sell.description')}</Text>
-                <Text style={styles.small} accessibilityLiveRegion="polite">
-                  {vm.description.length}/{vm.descriptionMax}
-                </Text>
-              </View>
+              <Text style={styles.sectionTitle}>{t('sell.description')}</Text>
               <TextInput
                 accessibilityLabel={t('sell.description')}
                 value={vm.description}
                 onChangeText={vm.setDescription}
-                maxLength={vm.descriptionMax}
                 placeholder={t('sell.descriptionPlaceholder')}
                 placeholderTextColor={colors.muted}
                 multiline

@@ -2,7 +2,6 @@ import type { IdGenerator } from '@/core/ids/IdGenerator';
 import type { BlockRepository } from '@/features/moderation/domain/repositories/BlockRepository';
 
 import {
-  LISTING_DESCRIPTION_MAX_LENGTH,
   LISTING_DESCRIPTION_MIN_LENGTH,
   MARKET_MESSAGE_MAX_LENGTH,
   MAX_ACTIVE_LISTINGS,
@@ -74,7 +73,7 @@ export interface PublishListingInput {
 
 /**
  * CAS D'USAGE : « mettre du matériel en vente ».
- * - 1 à 3 photos, un prix valable, une description de 10 à 500 caractères ;
+ * - 1 à 3 photos, un prix valable, une description d'au moins 10 caractères (sans maximum) ;
  * - au plus 10 annonces en vente en même temps par personne.
  */
 export class PublishListing {
@@ -94,7 +93,7 @@ export class PublishListing {
     const priceCents = parsePriceCents(input.priceText);
     if (priceCents === null) throw new ListingValidationError('price', 'Indiquez un prix valable.');
     const description = input.description.trim();
-    if (description.length < LISTING_DESCRIPTION_MIN_LENGTH || description.length > LISTING_DESCRIPTION_MAX_LENGTH) {
+    if (description.length < LISTING_DESCRIPTION_MIN_LENGTH) {
       throw new ListingValidationError('description', 'Décrivez le matériel en quelques mots.');
     }
     if ((await this.listings.countActiveBySeller(seller.id)) >= MAX_ACTIVE_LISTINGS) {

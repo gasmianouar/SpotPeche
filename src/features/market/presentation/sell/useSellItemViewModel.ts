@@ -7,7 +7,7 @@ import type { TranslationKey } from '@/core/i18n/translations';
 import { useI18n } from '@/core/i18n/useI18n';
 import { useSessionStore } from '@/features/auth/presentation/state/sessionStore';
 
-import { LISTING_DESCRIPTION_MAX_LENGTH, MAX_LISTING_PHOTOS } from '../../domain/entities/MarketListing';
+import { MAX_LISTING_PHOTOS } from '../../domain/entities/MarketListing';
 import { ListingValidationError, type ListingField } from '../../domain/usecases/MarketUseCases';
 
 const ERROR_TEXTS: Record<ListingField, TranslationKey> = {
@@ -100,9 +100,8 @@ export function useSellItemViewModel() {
       setError((e) => (e?.field === 'price' ? null : e));
     },
     description,
-    descriptionMax: LISTING_DESCRIPTION_MAX_LENGTH,
     setDescription: (text: string) => {
-      setDescriptionText(text.slice(0, LISTING_DESCRIPTION_MAX_LENGTH));
+      setDescriptionText(text);
       setError((e) => (e?.field === 'description' ? null : e));
     },
     error,

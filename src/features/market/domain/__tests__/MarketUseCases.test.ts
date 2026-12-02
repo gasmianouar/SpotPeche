@@ -57,7 +57,6 @@ describe('PublishListing', () => {
     ['price', { priceText: '' }],
     ['price', { priceText: 'gratuit' }],
     ['description', { description: 'court' }],
-    ['description', { description: 'x'.repeat(501) }],
   ])('refuse une annonce sans %s valable', async (field, change) => {
     const publish = new PublishListing(new InMemoryMarketListingRepository(), ids);
     await expect(publish.execute({ ...input, ...change }, ME)).rejects.toMatchObject({ field });
@@ -70,6 +69,13 @@ describe('PublishListing', () => {
 
     await publish.execute(input, ME);
     await expect(publish.execute(input, ME)).rejects.toMatchObject({ field: 'limit' });
+  });
+
+  it('accepte une longue description (pas de maximum)', async () => {
+    const repo = new InMemoryMarketListingRepository();
+    const long = 'Canne et moulinet. '.repeat(200);
+    const result = await new PublishListing(repo, ids).execute({ ...input, description: long }, ME);
+    expect(result.description).toBe(long.trim());
   });
 
   it('refuse sans être connecté', async () => {

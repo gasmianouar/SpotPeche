@@ -512,6 +512,7 @@ describe('Market : annonces entre pêcheurs', () => {
       await assert.rejects(listing('x3', { photos: [`${LEA}/a.jpg`] }), /pas dans votre dossier/);
       await assert.rejects(listing('x4', { price: -1 }), /check constraint/);
       await assert.rejects(listing('x5', { description: 'court' }), /check constraint/);
+      await listing('long', { description: 'Canne et moulinet. '.repeat(200) });
     });
   });
 

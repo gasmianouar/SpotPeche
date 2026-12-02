@@ -1,7 +1,6 @@
 /** Au plus 3 photos par annonce : moins de mémoire sur le téléphone et moins de stockage sur le serveur. */
 export const MAX_LISTING_PHOTOS = 3;
 export const LISTING_DESCRIPTION_MIN_LENGTH = 10;
-export const LISTING_DESCRIPTION_MAX_LENGTH = 500;
 /** Prix maximum : 100 000 €, en centimes. */
 export const LISTING_PRICE_MAX_CENTS = 10_000_000;
 /** Annonces en vente (pas encore vendues) par personne, au même moment. */
