@@ -38,7 +38,10 @@ export default {
 
     // 2. Photos : le client administrateur contourne les règles, on ne touche donc qu'aux chemins renvoyés
     //    par delete_my_data (photos de ses spots et messages supprimés).
-    const paths = Array.isArray(photoPaths) ? (photoPaths as string[]) : [];
+    // Double sécurité : uniquement des fichiers de SON dossier (la base le garantit déjà).
+    const paths = (Array.isArray(photoPaths) ? (photoPaths as string[]) : []).filter(
+      (path) => typeof path === 'string' && path.startsWith(`${userId}/`) && !path.includes('..'),
+    );
     for (let i = 0; i < paths.length; i += 100) {
       const { error } = await ctx.supabaseAdmin.storage.from(BUCKET).remove(paths.slice(i, i + 100));
       if (error) console.error('storage.remove', error);

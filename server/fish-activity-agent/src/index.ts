@@ -21,7 +21,15 @@ import {
 } from './recognize';
 
 /** Ce que Cloudflare fournit au serveur (réglages et secrets de wrangler.toml). */
+import { allowedForIp } from './ipQuota';
+
+export { IpQuota } from './ipQuota';
+
 interface Env {
+  /** Compteur d'analyses par adresse IP et par jour (Durable Object). */
+  IP_QUOTA?: DurableObjectNamespace;
+  /** Analyses par adresse IP et par jour (par défaut 10 ; l'app en permet 5 par téléphone). */
+  DAILY_LIMIT_PER_IP?: string;
   /**
    * « workers-ai » (par défaut, gratuit) : modèle open source hébergé par Cloudflare.
    * « anthropic » : Claude, payant à chaque analyse (pour une future version payante).
@@ -65,9 +73,12 @@ export default {
     if (request.method !== 'POST') return json(405, { error: 'Méthode non autorisée' });
     // Filtre simple contre les appels « au hasard » (ce n'est pas une authentification).
     if (request.headers.get('x-spot-client') !== 'spot-app/1') return json(403, { error: 'Client inconnu' });
+    const ip = request.headers.get('cf-connecting-ip') ?? 'inconnue';
+    const dailyLimit = Number(env.DAILY_LIMIT_PER_IP) || 10;
     if (url.pathname === '/recognize') {
       // La reconnaissance se fait sur le téléphone ; la version serveur demande Claude (payant).
       if (!env.ANTHROPIC_API_KEY) return json(503, { error: 'Reconnaissance sur serveur non disponible (version gratuite)' });
+      if (!(await allowedForIp(env.IP_QUOTA, ip, dailyLimit))) return json(429, { error: 'Limite du jour atteinte' });
       return recognize(request, env, ctx);
     }
     const useClaude = env.PROVIDER === 'anthropic';
@@ -89,6 +100,8 @@ export default {
     const cacheUrl = `https://cache.spot.internal/forecast/${await sha256(cacheKeyFor(input, model))}`;
     const cached = await caches.default.match(cacheUrl);
     if (cached) return cached;
+    // Seuls les vrais appels au modèle comptent dans la limite par adresse IP.
+    if (!(await allowedForIp(env.IP_QUOTA, ip, dailyLimit))) return json(429, { error: 'Limite du jour atteinte' });
 
     if (!useClaude) return forecastWithWorkersAi(env.AI!, input, model, cacheUrl, ctx);
 

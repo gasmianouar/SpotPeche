@@ -376,3 +376,108 @@ describe('Suppression du compte (delete_my_data)', () => {
     });
   });
 });
+
+describe('Photos : uniquement ses propres fichiers (audit de sécurité)', () => {
+  const leaPhoto = `${LEA}/prive.jpg`;
+
+  it('refuse le chemin d’une photo d’un autre dans un spot, à la création comme à la modification', async () => {
+    await as(LEA, () => spot('lea', 'private', { photos: [leaPhoto] }));
+    await as(TROLL, async () => {
+      await assert.rejects(spot('troll', 'private', { photos: [leaPhoto] }), /pas dans votre dossier/);
+      await spot('troll2', 'private', { photos: [`${TROLL}/a.jpg`] });
+      await assert.rejects(
+        db.query("update public.spots set photos = array_append(photos, $1) where id = 'troll2'", [leaPhoto]),
+        /pas dans votre dossier/,
+      );
+      await assert.rejects(spot('troll3', 'private', { photos: [`${TROLL}/../${LEA}/prive.jpg`] }), /pas dans votre dossier/);
+    });
+  });
+
+  it('refuse le chemin d’une photo d’un autre dans un message', async () => {
+    await as(LEA, () => spot('pub', 'public', { photos: [leaPhoto] }));
+    await as(TROLL, () =>
+      assert.rejects(
+        db.query("insert into public.spot_messages (id, spot_id, text, photos) values ('m1', 'pub', 'x', $1)", [[leaPhoto]]),
+        /pas dans votre dossier/,
+      ),
+    );
+  });
+
+  it('compléter le spot d’un autre (espèces, appâts) reste possible, ses photos restent les siennes', async () => {
+    await as(LEA, () => spot('pub', 'public', { photos: [leaPhoto] }));
+    const [s] = await as(TROLL, () => rows("select species_ids, photos from public.add_spot_items('pub', '{bar}', '{}')"));
+    assert.deepEqual(s.species_ids, ['bar']);
+    assert.deepEqual(s.photos, [leaPhoto]);
+  });
+
+  it('le stockage n’accepte que des images de 5 Mo au plus', async () => {
+    const [b] = await rows("select file_size_limit, allowed_mime_types from storage.buckets where id = 'spot-photos'");
+    assert.equal(Number(b.file_size_limit), 5 * 1024 * 1024);
+    assert.deepEqual(b.allowed_mime_types, ['image/jpeg', 'image/png', 'image/webp']);
+  });
+});
+
+describe('Position des spots : 20 m pour les autres, exacte pour le créateur', () => {
+  const EXACT = { lat: 43.296512, lon: 5.369845 };
+  const exactSpot = (id, visibility) =>
+    db.query(
+      `insert into public.spots (id, name, latitude, longitude, visibility) values ($1, $1, $2, $3, $4)
+       on conflict (id) do update set name = excluded.name, latitude = excluded.latitude, longitude = excluded.longitude`,
+      [id, EXACT.lat, EXACT.lon, visibility],
+    );
+  const distanceM = (a, b) => {
+    const dLat = (a.latitude - b.lat) * 111320;
+    const dLon = (a.longitude - b.lon) * 111320 * Math.cos((b.lat * Math.PI) / 180);
+    return Math.hypot(dLat, dLon);
+  };
+  const position = (user, id) =>
+    as(user, async () => (await rows('select latitude, longitude from public.spots_with_position where id = $1', [id]))[0]);
+
+  it('le créateur voit la position exacte, les autres une position arrondie (moins de 20 m d’écart)', async () => {
+    await as(KARIM, () => exactSpot('s1', 'public'));
+    const mine = await position(KARIM, 's1');
+    assert.equal(mine.latitude, EXACT.lat);
+    assert.equal(mine.longitude, EXACT.lon);
+    const seen = await position(LEA, 's1');
+    assert.notEqual(seen.latitude, EXACT.lat);
+    assert.ok(distanceM(seen, EXACT) > 0 && distanceM(seen, EXACT) <= 15, `écart ${distanceM(seen, EXACT)} m`);
+    // La table elle-même ne contient que la position arrondie, et la position exacte est illisible pour Léa.
+    const raw = await as(LEA, () => rows("select latitude from public.spots where id = 's1'"));
+    assert.equal(raw[0].latitude, seen.latitude);
+    assert.deepEqual(await as(LEA, () => rows('select * from public.spot_positions')), []);
+  });
+
+  it('un « upsert » du créateur (modifier le nom) garde la position exacte', async () => {
+    await as(KARIM, async () => {
+      await exactSpot('s1', 'public');
+      await exactSpot('s1', 'public');
+    });
+    const mine = await position(KARIM, 's1');
+    assert.equal(mine.latitude, EXACT.lat);
+  });
+
+  it('compléter le spot d’un autre ne change pas sa position', async () => {
+    await as(KARIM, () => exactSpot('s1', 'public'));
+    const before = await position(LEA, 's1');
+    await as(LEA, () => rows("select public.add_spot_items('s1', '{bar}', '{}')"));
+    assert.deepEqual(await position(LEA, 's1'), before);
+    assert.equal((await position(KARIM, 's1')).latitude, EXACT.lat);
+  });
+
+  it('en gardant ses spots publics anonymes, la position exacte disparaît avec le compte', async () => {
+    await as(KARIM, async () => {
+      await exactSpot('s1', 'public');
+      await rows("select public.delete_my_data('anonymize')");
+    });
+    assert.deepEqual(await rows("select * from public.spot_positions where spot_id = 's1'"), []);
+  });
+});
+
+describe('Suppression du compte : uniquement ses propres photos', () => {
+  it('ne renvoie jamais au serveur un fichier d’un autre utilisateur', async () => {
+    await as(KARIM, () => spot('k', 'public', { photos: [`${KARIM}/a.jpg`] }));
+    const [{ photos }] = await as(KARIM, () => rows("select public.delete_my_data('delete') as photos"));
+    assert.deepEqual([...photos], [`${KARIM}/a.jpg`]);
+    assert.ok(photos.every((p) => p.startsWith(`${KARIM}/`)));
+  });
+});

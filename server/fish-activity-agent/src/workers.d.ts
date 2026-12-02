@@ -12,3 +12,19 @@ interface ExecutionContext {
 interface WorkersAi {
   run(model: string, input: unknown): Promise<unknown>;
 }
+
+/** Durable Objects (offre gratuite, stockage SQLite) : le strict nécessaire pour le compteur par IP. */
+interface DurableObjectState {
+  storage: {
+    get<T>(key: string): Promise<T | undefined>;
+    put(key: string, value: unknown): Promise<void>;
+  };
+}
+interface DurableObjectId {}
+interface DurableObjectStub {
+  fetch(input: string | Request, init?: RequestInit): Promise<Response>;
+}
+interface DurableObjectNamespace {
+  idFromName(name: string): DurableObjectId;
+  get(id: DurableObjectId): DurableObjectStub;
+}
