@@ -4,6 +4,7 @@ import { Image, ImageBackground, Platform, ScrollView, StyleSheet, Text, useWind
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useI18n } from '@/core/i18n/useI18n';
+import { openLegalPage } from '@/core/legalLinks';
 import { useLanguageChooser } from '@/core/i18n/useLanguageChooser';
 import { colors, fonts, radius, spacing } from '@/core/theme/tokens';
 
@@ -94,7 +95,18 @@ export function LoginScreen() {
             </Text>
           )}
 
-          <Text style={styles.legal}>{t('login.legal')}</Text>
+          {/* Liens vers les pages publiques exigées par Google Play (conditions, confidentialité). */}
+          <Text style={styles.legal}>
+            {t('login.legalBefore')}
+            <Text accessibilityRole="link" style={styles.legalLink} onPress={() => openLegalPage('terms')}>
+              {t('login.legalTerms')}
+            </Text>
+            {t('login.legalAnd')}
+            <Text accessibilityRole="link" style={styles.legalLink} onPress={() => openLegalPage('privacy')}>
+              {t('login.legalPrivacy')}
+            </Text>
+            {t('login.legalAfter')}
+          </Text>
 
           <View style={styles.footer}>
             <LanguagePicker label={t('login.language')} languages={languages} selected={language} onSelect={choose} />
@@ -138,5 +150,6 @@ const styles = StyleSheet.create({
     padding: spacing.sm,
   },
   legal: { fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: colors.muted, textAlign: 'center', marginTop: spacing.xs },
+  legalLink: { fontFamily: fonts.bodySemiBold, color: colors.primary, textDecorationLine: 'underline' },
   footer: { marginTop: 'auto', paddingTop: spacing.sm, paddingBottom: spacing.md },
 });

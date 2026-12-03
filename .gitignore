@@ -49,3 +49,15 @@ node-compile-cache/
 
 # Réglages locaux de l'éditeur (chemins propres à ce PC)
 .vscode/
+
+# Scripts ponctuels et captures d'essai a la racine (restent sur le PC, hors de git)
+/capture-*
+/diagnostic.*
+/photos-*.bat
+/pro-*.bat
+/ia-*.bat
+/test-ia.*
+/test-meteo.bat
+/ui-meteo.xml
+/zip-photos.bat
+/ninja-puis-recette.bat
