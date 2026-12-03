@@ -22,6 +22,7 @@ import {
 
 /** Ce que Cloudflare fournit au serveur (réglages et secrets de wrangler.toml). */
 import { allowedForIp } from './ipQuota';
+import { legalPageResponse } from './legal';
 
 export { IpQuota } from './ipQuota';
 
@@ -63,12 +64,16 @@ async function sha256(text: string): Promise<string> {
  * Serveur de l'agent IA de Spot.
  *   POST /forecast   → analyse de l'activité des poissons d'un spot
  *   POST /recognize  → reconnaissance de l'espèce d'un poisson sur une photo
+ *   GET  /confidentialite, /conditions, /suppression-compte → pages légales (src/legal.ts)
  * Par défaut, un modèle gratuit de Cloudflare (Workers AI) ; Claude seulement si PROVIDER = "anthropic".
  * Une éventuelle clé d'API reste ici, côté serveur : l'application ne la voit jamais.
  */
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+    // Pages publiques exigées par Google Play : confidentialité, conditions, suppression de compte.
+    const legalPage = legalPageResponse(request.method, url.pathname);
+    if (legalPage) return legalPage;
     if (url.pathname !== '/forecast' && url.pathname !== '/recognize') return json(404, { error: 'Introuvable' });
     if (request.method !== 'POST') return json(405, { error: 'Méthode non autorisée' });
     // Filtre simple contre les appels « au hasard » (ce n'est pas une authentification).

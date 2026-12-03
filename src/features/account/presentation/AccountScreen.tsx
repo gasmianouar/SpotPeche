@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { TranslationKey } from '@/core/i18n/translations';
 import { useI18n } from '@/core/i18n/useI18n';
 import { useLanguageChooser } from '@/core/i18n/useLanguageChooser';
+import { openLegalPage, type LegalPage } from '@/core/legalLinks';
 import { colors, fonts, radius, spacing } from '@/core/theme/tokens';
 import { PROVIDER_NAMES, type AuthProvider } from '@/features/auth/domain/entities/User';
 import { Avatar } from '@/shared/ui/Avatar';
@@ -21,6 +22,12 @@ const NOTIFICATION_TEXTS: Record<NotificationKind, { label: TranslationKey; hint
   goodConditions: { label: 'account.notif.goodConditions', hint: 'account.notif.goodConditionsHint' },
   nearbySpots: { label: 'account.notif.nearbySpots', hint: 'account.notif.nearbySpotsHint' },
 };
+
+/** Liens « Informations légales » : pages publiques exigées par Google Play. */
+const LEGAL_ROWS: readonly { page: LegalPage; label: TranslationKey }[] = [
+  { page: 'privacy', label: 'account.privacyPolicy' },
+  { page: 'terms', label: 'account.terms' },
+];
 
 const PROVIDER_ICONS: Record<AuthProvider, keyof typeof Ionicons.glyphMap> = {
   facebook: 'logo-facebook',
@@ -158,6 +165,20 @@ export function AccountScreen() {
               );
             })}
           </View>
+        </Section>
+
+        <Section title={t('account.legal')}>
+          {LEGAL_ROWS.map((row) => (
+            <Pressable
+              key={row.page}
+              accessibilityRole="link"
+              onPress={() => openLegalPage(row.page)}
+              style={({ pressed }) => [settingsStyles.row, pressed && styles.pressed]}
+            >
+              <Text style={[settingsStyles.label, styles.flex]}>{t(row.label)}</Text>
+              <Ionicons name="open-outline" size={18} color={colors.muted} />
+            </Pressable>
+          ))}
         </Section>
 
         <Pressable
