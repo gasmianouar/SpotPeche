@@ -261,7 +261,7 @@ export const DELETION_HTML = page(
   <li>vos prises et leurs photos, effacées de votre téléphone ;</li>
   <li>vos votes « Ça mord ? » et vos réactions ;</li>
   <li>vos annonces du Market, leurs photos et vos messages du Market ;</li>
-  <li>vos réglages et votre liste d'utilisateurs bloqués.</li>
+  <li>vos réglages, votre liste d'utilisateurs bloqués et les signalements que vous avez envoyés.</li>
 </ul>
 
 <h2>Vos spots publics et vos messages</h2>
@@ -271,8 +271,8 @@ export const DELETION_HTML = page(
   <li><strong>Garder de façon anonyme</strong> : ils restent visibles, sans votre nom ni votre photo, et ne sont plus liés à vous.</li>
 </ul>
 
-<h2>Ce qui peut être conservé</h2>
-<p>Les signalements que vous avez envoyés sont conservés sans lien avec votre compte, pour la sécurité de la communauté. Les copies de sauvegarde techniques de nos serveurs sont effacées automatiquement au fil de leur rotation.</p>
+<h2>Sauvegardes</h2>
+<p>Les signalements que vous avez envoyés sont supprimés avec votre compte. Les copies de sauvegarde techniques de nos serveurs sont effacées automatiquement au fil de leur rotation.</p>
 
 <h2>Supprimer seulement certaines données</h2>
 <p>Vous pouvez supprimer vous-même un spot, un message ou une annonce dans l'application, sans supprimer votre compte, ou nous écrire à ${mail('Spot - suppression de données')}.</p>
@@ -302,7 +302,7 @@ export const DELETION_HTML = page(
   <li>your catches and their photos, erased from your phone;</li>
   <li>your “Are they biting?” votes and reactions;</li>
   <li>your Market listings, their photos and your Market messages;</li>
-  <li>your settings and your list of blocked users.</li>
+  <li>your settings, your list of blocked users and the reports you sent.</li>
 </ul>
 
 <h2>Your public spots and messages</h2>
@@ -312,8 +312,8 @@ export const DELETION_HTML = page(
   <li><strong>Keep them anonymously</strong>: they stay visible, without your name or photo, and are no longer linked to you.</li>
 </ul>
 
-<h2>What may be kept</h2>
-<p>Reports you sent are kept without any link to your account, for community safety. Technical backups of our servers are erased automatically as they rotate.</p>
+<h2>Backups</h2>
+<p>Reports you sent are deleted with your account. Technical backups of our servers are erased automatically as they rotate.</p>
 
 <h2>Delete only some data</h2>
 <p>You can delete a spot, message or listing yourself in the app without deleting your account, or email ${mail('Spot - delete some data')}.</p>`,

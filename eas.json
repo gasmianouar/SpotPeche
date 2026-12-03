@@ -18,8 +18,6 @@
         "buildType": "app-bundle"
       },
       "env": {
-        "APP_VARIANT": "",
-        "EXPO_PUBLIC_SKIP_LOGIN": "",
         "EXPO_PUBLIC_SPOT_AI_URL": "https://spot-fish-agent.anouargasmi.workers.dev"
       }
     }

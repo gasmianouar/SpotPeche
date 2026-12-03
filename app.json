@@ -69,6 +69,17 @@
     "scheme": "spotpeche",
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "fbdec507-8ef2-4049-8d9c-3b5311d3cc11"
+      }
+    },
+    "owner": "gasmianouar"
   }
 }
