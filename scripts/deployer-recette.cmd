@@ -30,7 +30,7 @@ set EXPO_NO_GIT_STATUS=1
 if not exist .tmp mkdir .tmp
 
 rem Branche a compiler (vide = garder la branche actuelle), ex. : set BRANCH=main
-set BRANCH=
+set BRANCH=main
 if not "%BRANCH%"=="" (
   echo [0/5] Recuperation de la branche %BRANCH%...
   git fetch origin %BRANCH% || (echo ECHEC git fetch & pause & exit /b 1)
