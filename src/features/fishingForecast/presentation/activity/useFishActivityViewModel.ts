@@ -9,6 +9,7 @@ import type { DayActivity } from '../../domain/usecases/GetHourlyFishActivity';
 export type FishActivityUiState =
   | { status: 'loading' }
   | { status: 'error' }
+  | { status: 'noPlace' }
   | { status: 'success'; days: readonly DayActivity[] };
 
 /** VIEWMODEL de l'écran « Activité des poissons heure par heure ». */
@@ -40,10 +41,10 @@ export function useFishActivityViewModel(coordinates: Coordinates | null) {
     fetchDays();
   }, [fetchDays]);
 
-  // Sans coordonnées valides dans le lien : erreur directe.
-  const uiState: FishActivityUiState = hasPlace ? loaded : { status: 'error' };
+  // Sans coordonnées valides dans le lien : on invite à choisir un lieu dans Météo (ce n'est pas un problème de réseau).
+  const uiState: FishActivityUiState = hasPlace ? loaded : { status: 'noPlace' };
 
   const selectedDay = uiState.status === 'success' ? (uiState.days[dayIndex] ?? uiState.days[0]) : null;
 
-  return { uiState, dayIndex, selectDay: setDayIndex, selectedDay, retry, back: () => router.back() };
+  return { uiState, dayIndex, selectDay: setDayIndex, selectedDay, retry, back: () => router.back(), openWeather: () => router.replace('/meteo') };
 }

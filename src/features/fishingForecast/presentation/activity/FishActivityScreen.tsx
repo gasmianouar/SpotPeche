@@ -28,7 +28,7 @@ interface Props {
 
 /** VUE « Activité des poissons heure par heure » (maquette « MeteoActivity »), ouverte depuis l'indice de pêche. */
 export function FishActivityScreen({ coordinates, placeName }: Props) {
-  const { uiState, dayIndex, selectDay, selectedDay, retry, back } = useFishActivityViewModel(coordinates);
+  const { uiState, dayIndex, selectDay, selectedDay, retry, back, openWeather } = useFishActivityViewModel(coordinates);
   const { t, language } = useI18n();
 
   const dayLabel = (day: DayActivity, i: number) =>
@@ -69,6 +69,18 @@ export function FishActivityScreen({ coordinates, placeName }: Props) {
           </Text>
           <Pressable accessibilityRole="button" onPress={retry} style={styles.retry}>
             <Text style={styles.retryText}>{t('common.retry')}</Text>
+          </Pressable>
+        </View>
+      )}
+
+      {uiState.status === 'noPlace' && (
+        <View style={styles.centered}>
+          <Ionicons name="location-outline" size={48} color={colors.muted} />
+          <Text accessibilityRole="alert" style={styles.message}>
+            {t('forecast.byHour.noPlace')}
+          </Text>
+          <Pressable accessibilityRole="button" onPress={openWeather} style={styles.retry}>
+            <Text style={styles.retryText}>{t('forecast.byHour.openWeather')}</Text>
           </Pressable>
         </View>
       )}
